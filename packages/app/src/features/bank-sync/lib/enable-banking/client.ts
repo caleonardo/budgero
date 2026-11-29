@@ -143,13 +143,15 @@ export async function enableBankingRequest<T>(
   for (let attempt = 0; !response; attempt++) {
     try {
       const tunnel = await openTunnel();
-      if (psu) {
-        headers['Psu-User-Agent'] = navigator.userAgent;
-        if (tunnel.clientIp) headers['Psu-Ip-Address'] = tunnel.clientIp;
+      // A partial PSU header set can be rejected when the relay has no public IP.
+      const requestHeaders = { ...headers };
+      if (psu && tunnel.clientIp) {
+        requestHeaders['Psu-User-Agent'] = navigator.userAgent;
+        requestHeaders['Psu-Ip-Address'] = tunnel.clientIp;
       }
       response = await tunnel.fetch(url.toString(), {
         method,
-        headers,
+        headers: requestHeaders,
         body: body === undefined ? undefined : JSON.stringify(body),
       });
     } catch (error) {
@@ -231,16 +233,23 @@ export function startAuthorization(
   });
 }
 
-function toSessionAccount(account: SessionAccount): EnableBankingSessionAccount {
-  const iban = account.account_id?.iban ?? undefined;
+export function toSessionAccount(account: SessionAccount): EnableBankingSessionAccount {
+  const iban = account.account_id?.iban?.trim() || undefined;
+  const accountNumber = account.account_id?.other?.identification?.trim() || undefined;
   const label =
-    account.name || account.product || account.details || iban || account.uid.slice(0, 8);
+    account.name ||
+    account.product ||
+    account.details ||
+    iban ||
+    accountNumber ||
+    account.uid.slice(0, 8);
   return {
     uid: account.uid,
     hash: account.identification_hash || account.identification_hashes?.[0] || account.uid,
     name: label,
     currency: (account.currency ?? '').toUpperCase(),
     ...(iban ? { iban } : {}),
+    ...(!iban && accountNumber ? { accountNumber } : {}),
   };
 }
 
