@@ -1,12 +1,17 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { subscriptionApi } from '@shared/api/api-client';
+import {
+  subscriptionApi,
+  type CancelSubscriptionBody,
+  type PaymentProvider,
+} from '@shared/api/api-client';
 import { toast } from 'sonner';
+import { openCreemCheckout } from '@features/subscription/lib/creem';
 
-export function useSubscriptionPlans() {
+export function useSubscriptionPlans(provider?: PaymentProvider) {
   return useQuery({
-    queryKey: ['subscription', 'plans'],
-    queryFn: subscriptionApi.getPlans,
+    queryKey: ['subscription', 'plans', provider ?? 'default'],
+    queryFn: () => subscriptionApi.getPlans(provider),
     staleTime: 1000 * 60 * 30, // 30 minutes - plans don't change often
   });
 }
@@ -34,7 +39,7 @@ export function useCancelSubscription() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: subscriptionApi.cancelSubscription,
+    mutationFn: (body?: CancelSubscriptionBody) => subscriptionApi.cancelSubscription(body),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['profile'] });
       void queryClient.invalidateQueries({ queryKey: ['subscription'] });
@@ -99,14 +104,27 @@ export function useUpdateSubscriptionPlan() {
   });
 }
 
-// Create checkout session mutation.
+// Create checkout session mutation. Creem's checkout opens as a full page in
+// this tab and returns to /subscription/success after payment; Lemon Squeezy
+// opens its hosted checkout in a new tab.
 export function useCreateCheckout() {
   const { t } = useLingui();
 
   return useMutation({
-    mutationFn: ({ variantId }: { variantId: string }) => subscriptionApi.createCheckout(variantId),
-    onSuccess: (data) => {
-      window.open(data.url, '_blank');
+    mutationFn: async ({
+      variantId,
+      provider,
+    }: {
+      variantId: string;
+      provider?: PaymentProvider;
+    }) => {
+      const data = await subscriptionApi.createCheckout(variantId, provider);
+      if (data.provider === 'creem') {
+        openCreemCheckout(data.url);
+      } else {
+        window.open(data.url, '_blank');
+      }
+      return data;
     },
     onError: () => {
       toast.error(t`Error`, {

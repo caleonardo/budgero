@@ -7,13 +7,26 @@ export interface AdminStats {
   foundingMembers: number;
   totalRevenue: number;
   mrr: number;
-  recentActivity: {
-    id: string;
-    type: string;
-    user: string;
-    timestamp: string;
-    details: string;
-  }[];
+  /** From the billing ledger (every provider); absent until it has data. */
+  ledgerMrrCents?: number;
+  activeSubscriptions?: number;
+  recentActivity: AdminActivityItem[];
+}
+
+export type AdminActivityType = 'signup' | 'subscription' | 'payment' | 'refund' | 'cancellation';
+
+/** One account-level event in the admin's recent activity feed. */
+export interface AdminActivityItem {
+  id: string;
+  type: AdminActivityType;
+  userId?: string;
+  user: string;
+  email?: string;
+  timestamp: string;
+  provider?: string;
+  interval?: string;
+  amountCents?: number;
+  currency?: string;
 }
 
 export interface ClerkSyncResult {
@@ -38,12 +51,47 @@ export interface FeedbackBroadcastResult {
   dryRun: boolean;
 }
 
-export type AnalyticsGranularity = 'daily' | 'weekly' | 'monthly';
-
-export interface TimeSeriesPoint {
-  period: string;
-  count: number;
+/** Progress of a release email broadcast (runs in the background). */
+export interface ReleaseBroadcastRun {
+  version: string;
+  running: boolean;
+  eligible: number;
+  sent: number;
+  skipped: number;
+  failed: number;
+  dryRun: boolean;
+  startedAt: string;
+  finishedAt?: string;
+  error?: string;
 }
+
+export interface ReleaseBroadcastStatus {
+  version: string;
+  /** Every version in the server's embedded changelog, newest first. */
+  versions: string[];
+  /** Default subject for this version. */
+  subject: string;
+  eligible: number;
+  alreadySent: number;
+  optedOut: number;
+  dryRun: boolean;
+  run?: ReleaseBroadcastRun;
+}
+
+export interface ReleaseBroadcastPreview {
+  version: string;
+  subject: string;
+  html: string;
+}
+
+export interface ReleaseBroadcastTestResult {
+  to: string;
+  subject: string;
+  messageId: string;
+  dryRun: boolean;
+}
+
+export type AnalyticsGranularity = 'daily' | 'weekly' | 'monthly';
 
 export interface StickinessSeriesPoint {
   day: string;
@@ -119,4 +167,63 @@ export interface SignupSeries {
   granularity: AnalyticsGranularity;
   total: number;
   points: SignupSeriesPoint[];
+}
+
+/** Revenue page granularity (bucket size). */
+export type RevenueGranularity = 'day' | 'week' | 'month';
+
+export interface RevenueKPIs {
+  mrr_cents: number;
+  prev_mrr_cents: number | null;
+  active_subs: number;
+  prev_active_subs: number | null;
+  net_cents: number;
+  prev_net_cents: number | null;
+  signups: number;
+  paid: number;
+  trial_to_paid_pct: number | null;
+  churned: number;
+  churn_pct: number | null;
+  prev_churn_pct: number | null;
+}
+
+/** One day, week (Monday start) or month of the revenue page. */
+export interface RevenueBucket {
+  start: string;
+  end: string;
+  gross_cents: number;
+  refund_cents: number;
+  net_cents: number;
+  tax_cents: number;
+  payments: number;
+  new_subs: number;
+  cancellations: number;
+  churned: number;
+  churn_pct: number | null;
+  mrr_cents: number;
+  active_yearly: number;
+  active_monthly: number;
+}
+
+export interface RevenueCohort {
+  start: string;
+  signups: number;
+  paid: number;
+  paid_within_30: number;
+}
+
+export interface RevenueReport {
+  from: string;
+  to: string;
+  granularity: RevenueGranularity;
+  currency: string;
+  kpis: RevenueKPIs;
+  buckets: RevenueBucket[];
+  cohorts: RevenueCohort[];
+  sources: { provider: string; payments: number; subscriptions: number }[];
+  last_sync_at?: string;
+}
+
+export interface RevenueSyncResult {
+  providers: { provider: string; payments: number; subscriptions: number; error?: string }[];
 }

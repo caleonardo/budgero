@@ -59,6 +59,12 @@ This reference tracks the feature flags and environment toggles that change how 
 - **Key usages**: `packages/server/internal/adapter/driving/http/middleware/selfhost_jwt.go` reads/generates the signing secret and TTL for locally issued tokens. When unset, the CLI now generates a random value and exports it to the process env.
 - **Purpose**: Required for self-host auth to exchange passwords for JWTs without Clerk.
 
+### `CSP_CONNECT_SRC` / `CSP_CONNECT_STRICT` / `CSP_CLERK_FRONTEND_API`
+- **Key usage**: `packages/server/internal/adapter/driving/http/middleware/security.go` (`BuildCSP`) builds the Content-Security-Policy per edition: self-host (`SELF_HOSTABLE`) allows no third-party script, frame or connect host beyond the features listed there; cloud adds Clerk, Cloudflare Turnstile, PostHog (`s.budgero.app`), Umami (`budgero.app`), Quackback and Creem. Tests in `security_test.go` pin the exact policy strings.
+- `CSP_CONNECT_SRC`: extra `connect-src` sources, space- or comma-separated (e.g. `http://192.168.1.50:11434` for an AI server on the LAN over plain http, which the default blocks; only loopback http is allowed by default).
+- `CSP_CONNECT_STRICT=true`: drops the open `https:` source (needed by default because the AI endpoint and SimpleFIN servers are user-configured and the server never sees them). The browser then reaches only Budgero's own hosts, the feature hosts in `security.go` and `CSP_CONNECT_SRC`.
+- `CSP_CLERK_FRONTEND_API` (cloud): the Clerk Frontend API host of the build's publishable key. Defaults to `clerk.budgero.app`; a build with a Clerk development key needs `<name>.clerk.accounts.dev`.
+
 ### `SELF_HOST_PUBLIC_IP`
 - **Key usage**: `packages/server/internal/adapter/driving/http/handler/bank_relay.go` (`IssueBankRelayTicket`) uses it instead of `c.RealIP()` when set.
 - **Purpose**: Bank-sync (Enable Banking) needs a real public IP for the `Psu-Ip-Address` header, or PSD2 ASPSPs reject the request. Behind reverse-proxy chains that never forward the true client IP (cloud-tunnel NAS appliances, some CDNs), `RealIP()` resolves to an internal hop and the frontend's `isPublicIp()` check (`packages/app/src/features/bank-sync/lib/enable-banking/tunnel.ts`) drops the header entirely. A self-hosted instance has one admin on one known IP, so they can set it explicitly as a fallback.
@@ -80,6 +86,12 @@ This reference tracks the feature flags and environment toggles that change how 
 
 - **Purpose**: Aggregate server metrics (OpenTelemetry, OTLP/HTTP every 60s) for the cloud build, sent to PostHog Metrics. Exporting needs all of `OTEL_METRICS_ENABLED=true`, `POSTHOG_METRICS_ENDPOINT` (EU: `https://eu.i.posthog.com/i/v1/metrics`) and `POSTHOG_KEY` (the project token, sent as `Authorization: Bearer`). Otherwise, and on any self-host build, the server builds no exporter and starts nothing.
 - **What is sent**: request counts and latency by route template, method and status class; sync WebSocket connection attempts by outcome and open connections; mutations received/processed; catch-up requests; snapshot blob uploads by outcome with size and duration; analytics queue depth, drops and send results; Go runtime memory/goroutine/GC gauges. Resource: `service.name=budgero-server`, `service.version`. No user ids, space ids, emails, IPs or raw paths. Code: `internal/adapter/driven/otelmetrics`.
+
+### `STATUS_API_TOKEN`
+
+- **Key usage**: `packages/server/internal/config/config.go` (`StatusConfig`), `packages/server/internal/adapter/driving/http/handler/internal_status.go`
+- **Purpose**: Turns on `GET /api/v1/internal/status` for an uptime monitor (Kener, Uptime Kuma, Better Stack keyword checks). The caller sends `Authorization: Bearer <token>`; unset, the route answers 404. The JSON holds aggregates only, no user or budget data: `version`, `uptime_s`, `db` (`ok`, `ms` of a read query), `push_queue` (`pending`, `oldest_age_s` across all users), `requests_15m` / `requests_60m` (`requests`, `server_errors`, `unauthorized_no_token` = 401s for requests sent without a token, `unauthorized_other`, `snapshot_uploads_ok`, `snapshot_uploads_failed`; in memory, so they restart from zero with the server), `sync_connections` (open sync sockets), `provider_sync` (cloud only: `last_success_age_s`, `last_ok`, `running_s` of the hourly Clerk / Lemon Squeezy sync), `disk` (`free_bytes`, `free_pct` of the file system holding `DB_PATH`; not on Windows).
+- **Default**: unset.
 
 ### `SNAPSHOT_HISTORY_KEEP` / `SNAPSHOT_HISTORY_DAYS`
 - **Key usage**: `packages/server/internal/config/config.go` (`SnapshotHistoryConfig`), applied by `internal/application/snapshot_history_service.go`.

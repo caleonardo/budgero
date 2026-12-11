@@ -35,6 +35,8 @@ var (
 	// Push errors
 	ErrPushTokenNotFound = errors.New("push token not found")
 	ErrPushTokenInvalid  = errors.New("push token invalid")
+	// ErrPushQueueItemNotFound: no push queue item with that id.
+	ErrPushQueueItemNotFound = errors.New("push queue item not found")
 
 	// Sync errors
 	ErrSyncVersionConflict = errors.New("sync version conflict")
@@ -42,4 +44,8 @@ var (
 	// Snapshot history errors
 	ErrSnapshotHistoryNotFound = errors.New("snapshot history entry not found")
 	ErrSnapshotNotRestorable   = errors.New("snapshot history entry not restorable")
+
+	// Settlement approval errors
+	ErrInvalidSettlementFingerprint   = errors.New("invalid settlement fingerprint")
+	ErrSettlementApprovalLimitReached = errors.New("settlement approval limit reached")
 )

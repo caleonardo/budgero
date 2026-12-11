@@ -1,3 +1,4 @@
+import type { PaymentProvider } from '@shared/api/api-client';
 import { useLingui } from '@lingui/react/macro';
 import { useState, useMemo, useCallback } from 'react';
 import { useProfile } from '@entities/user/api/useAuth';
@@ -18,9 +19,11 @@ import {
   STATUS_COLORS,
   STATUS_TEXT,
   PLAN_INTERVAL_LABELS,
+  CANCEL_NOTE_MAX_LENGTH,
   type CancelReasonValue,
 } from '@pages/settings/subscription/subscription.constants';
 import { trackSubscriptionCanceled } from '@shared/lib/analytics/analytics';
+import { capFreeText } from '@shared/lib/analytics/events';
 import {
   getEffectiveSubscriptionStatus,
   hasActiveBetaAccess,
@@ -37,7 +40,11 @@ export function useSubscriptionViewModel() {
   );
   const subscriptionDetails = subscriptionDetailsResponse?.subscription ?? null;
   const { data: invoicesData, isLoading: invoicesLoading } = useSubscriptionInvoices();
-  const { data: plansData } = useSubscriptionPlans();
+  // QA only: the server lists several providers when DEV_TOOLS_ENABLED is on.
+  const [devProvider, setDevProvider] = useState<PaymentProvider | undefined>();
+  const { data: plansData } = useSubscriptionPlans(devProvider);
+  const availableProviders = plansData?.available_providers ?? [];
+  const activeProvider = plansData?.provider;
   const cancelMutation = useCancelSubscription();
   const resumeMutation = useResumeSubscription();
   const updatePlanMutation = useUpdateSubscriptionPlan();
@@ -198,13 +205,18 @@ export function useSubscriptionViewModel() {
 
   const handleCancelSubscription = useCallback(async () => {
     if (!cancelReason || cancelMutation.isPending) return;
-    await cancelMutation.mutateAsync();
-    // The reason option only: free-text notes never go to analytics.
-    trackSubscriptionCanceled(cancelReason);
+    const note = capFreeText(cancelReasonNotes, CANCEL_NOTE_MAX_LENGTH);
+    // The server stores reason and note (user_feedback) after the cancel succeeds.
+    await cancelMutation.mutateAsync({
+      reason: cancelReason,
+      note,
+      app_version: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : undefined,
+    });
+    trackSubscriptionCanceled(cancelReason, note);
     setShowCancelDialog(false);
     setCancelReason(null);
     setCancelReasonNotes('');
-  }, [cancelReason, cancelMutation]);
+  }, [cancelReason, cancelReasonNotes, cancelMutation]);
 
   const handleResumeSubscription = useCallback(async () => {
     await resumeMutation.mutateAsync();
@@ -223,9 +235,9 @@ export function useSubscriptionViewModel() {
 
   const handleStartSubscription = useCallback(
     async (variantId: string) => {
-      await checkoutMutation.mutateAsync({ variantId });
+      await checkoutMutation.mutateAsync({ variantId, provider: devProvider });
     },
-    [checkoutMutation]
+    [checkoutMutation, devProvider]
   );
 
   return {
@@ -294,6 +306,9 @@ export function useSubscriptionViewModel() {
     portalMutation,
 
     handleStartSubscription,
+    availableProviders,
+    activeProvider,
+    setDevProvider,
     checkoutMutation,
   };
 }

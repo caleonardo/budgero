@@ -118,7 +118,14 @@ export function useCalculatorState({
   const hasAutoFocusedRef = useRef(false);
 
   const isMobileBreakpoint = useIsMobile();
-  const [isCoarsePointer, setIsCoarsePointer] = useState(false);
+  // Read the pointer type on first render so autoFocus on mount already
+  // knows whether it is on a touch device.
+  const [isCoarsePointer, setIsCoarsePointer] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(pointer: coarse)').matches
+  );
   const isMobile = isMobileBreakpoint || isCoarsePointer;
 
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -222,22 +229,18 @@ export function useCalculatorState({
 
     isSavingRef.current = true;
 
-    if (hasError) {
+    // Read the text as it is now: the live preview above runs a frame behind,
+    // so an Enter right after the last key would otherwise save the value
+    // before it (12 instead of 12.5).
+    const current = inputText.trim() ? evaluateText(inputText) : 0;
+    if (current === null) {
       setIsEditing(false);
       setInputText(value.toString());
       isSavingRef.current = false;
       return;
     }
 
-    let finalValue: number;
-    if (evaluatedValue !== null) {
-      finalValue = evaluatedValue;
-    } else {
-      const parsed = parseLocalizedValue(inputText);
-      finalValue = isNaN(parsed) ? 0 : parsed;
-    }
-
-    finalValue = roundForCommit(finalValue);
+    const finalValue = roundForCommit(current);
 
     // Skipping no-op commits avoids redundant updates for cells bound to
     // stored values, but parents that seed the cell with a fallback (e.g. 0)
@@ -249,17 +252,7 @@ export function useCalculatorState({
     setIsEditing(false);
     onEditingChange?.(false);
     isSavingRef.current = false;
-  }, [
-    hasError,
-    evaluatedValue,
-    inputText,
-    value,
-    onCommit,
-    onEditingChange,
-    parseLocalizedValue,
-    roundForCommit,
-    commitUnchanged,
-  ]);
+  }, [inputText, value, onCommit, onEditingChange, evaluateText, roundForCommit, commitUnchanged]);
 
   const startEditing = useCallback(() => {
     isSavingRef.current = false;
@@ -315,16 +308,18 @@ export function useCalculatorState({
     onEditingChange?.(false);
   }, [value, zeroAsEmpty, localizer, onEditingChange, formatValueForInput]);
 
-  // Auto-focus on mount when requested
+  // Auto-focus on mount when requested. On touch devices editing means the
+  // keypad sheet, which covers the rest of the form, so it only opens on tap.
   useEffect(() => {
     if (autoFocus && !isEditing && !hasAutoFocusedRef.current) {
       hasAutoFocusedRef.current = true;
+      if (isMobile) return;
       // Defer to avoid synchronous setState in effect
       requestAnimationFrame(() => {
         startEditing();
       });
     }
-  }, [autoFocus, isEditing, startEditing]);
+  }, [autoFocus, isEditing, isMobile, startEditing]);
 
   // Focus the input once editing state is active
   useEffect(() => {
@@ -348,15 +343,8 @@ export function useCalculatorState({
     if (!focusSignal || focusSignal === lastProcessedFocusSignal.current) return;
     lastProcessedFocusSignal.current = focusSignal;
 
-    if (isMobile) {
-      if (!mobileOpen) {
-        // Defer to avoid synchronous setState in effect
-        requestAnimationFrame(() => {
-          startEditing();
-        });
-      }
-      return;
-    }
+    // On touch devices the keypad covers the form, so it never opens on its own.
+    if (isMobile) return;
     if (inputRef.current) {
       try {
         inputRef.current.focus();
@@ -366,7 +354,7 @@ export function useCalculatorState({
         // Focus may fail if element is not focusable - ignore
       }
     }
-  }, [focusSignal, startEditing, isMobile, mobileOpen]);
+  }, [focusSignal, isMobile]);
 
   const commitValue = useCallback(
     (text: string) => {

@@ -21,7 +21,11 @@ import { RuntimeContextFactory, type RuntimeContext } from './runtime-context-fa
 import { SpaceActivationService } from './space-activation-service';
 import { MutationDispatchService } from './mutation-dispatch-service';
 import { RuntimeStateMachine } from './runtime-state-machine';
-import { isNoAcceptedSpacesError, SpaceCatalogService } from './space-catalog-service';
+import {
+  isNoAcceptedSpacesError,
+  SpaceCatalogService,
+  type LoadedAccountData,
+} from './space-catalog-service';
 import { ActiveSpaceSession } from './active-space-session';
 import { RuntimeStatePolicy, type RuntimeStateIntent } from './runtime-state-policy';
 import { RuntimeLifecycleService } from './runtime-lifecycle-service';
@@ -32,6 +36,9 @@ import type {
   StateChangeListener,
   SyncDiagnostics,
 } from './runtime-coordinator-types';
+
+/** A mutation waits at most this long for a reconnection in progress. */
+const DEFAULT_RECONNECT_MUTATION_WAIT_MS = 30_000;
 
 export class RuntimeCoordinator {
   private abortController: AbortController | null = null;
@@ -74,6 +81,9 @@ export class RuntimeCoordinator {
 
   private queryClientRef: QueryClientLike | undefined;
 
+  /** Set by halt(): snapshot uploads and restores become no-ops. */
+  private halted = false;
+
   private readonly events: RuntimeCoordinatorEvents;
 
   constructor(deps: RuntimeCoordinatorDeps) {
@@ -83,6 +93,7 @@ export class RuntimeCoordinator {
     this.keyVault = new KeyVault({
       uploadEncryptedKey: deps.uploadEncryptedKey,
       allowUnpersistedOwnerKey: deps.isE2E === true,
+      externalKey: deps.spaceKeySource,
     });
 
     this.connectivity = new ConnectivityMonitor({
@@ -94,6 +105,18 @@ export class RuntimeCoordinator {
     this.spaceRegistry = new SpaceRegistry();
     const contextFactory = new RuntimeContextFactory(
       {
+        isHalted: () => this.halted,
+        skipMutationKeys: deps.skipMutationKeys,
+        onRemoteApplyFailed: deps.onRemoteApplyFailed,
+        onQuarantined: deps.onQuarantined,
+        onRemoteApplySucceeded: deps.onRemoteApplySucceeded,
+        seedCatchUpFailures: deps.seedCatchUpFailures,
+        beforeRestore: deps.beforeRestore,
+        onRestoreCompleted: deps.onRestoreCompleted,
+        queueStorage: deps.queueStorage,
+        allowUpload: deps.allowUpload,
+        onMutationAck: deps.onMutationAck,
+        onMutationNacked: deps.onMutationNacked,
         getToken: () => deps.getToken(),
         executeOp: (op, payload, context) => deps.executeOp(op, payload, context),
         getUndoSpec: (op) => deps.getUndoSpec(op),
@@ -156,7 +179,7 @@ export class RuntimeCoordinator {
     this.session = new ActiveSpaceSession({
       setActiveSpaceId: (spaceId) => this.spaceRegistry.setActiveSpaceId(spaceId),
       setWebSocketProvider: (provider) => this.connectivity.setWebSocketProvider(provider),
-      clearQueryClient: () => this.clearQueryClient(),
+      clearQueryClient: (options) => this.clearQueryClient(options),
       clearUndo: () => this.deps.clearUndo?.(),
       onConnectionChange: (connected) => this.events.emitConnectionChange(connected),
       onSyncStatus: (status) => this.events.emitSyncStatus(status),
@@ -188,6 +211,7 @@ export class RuntimeCoordinator {
       activation,
       session: this.session,
       reconnection: this.reconnection,
+      isHalted: () => this.halted,
       onRemoteBlobVersion: (spaceId, version) => this.handleRemoteBlobVersion(spaceId, version),
       log: scopedLogger('RuntimeLifecycleService', deps.runtimeLog),
     });
@@ -249,6 +273,12 @@ export class RuntimeCoordinator {
     masterPassword?: string;
     skipServerDownload?: boolean;
     queryClient?: QueryClientLike;
+    /**
+     * The profile and space list, when the caller loaded them moments ago.
+     * Init then uses them instead of fetching both again, and leaves the
+     * caller's cached copies in place.
+     */
+    accountData?: LoadedAccountData;
   }): Promise<void> {
     if (this.state === 'Initializing' && this.initInFlight) {
       // Allow late callers to replace query client while initialization is in progress.
@@ -282,12 +312,14 @@ export class RuntimeCoordinator {
         await this.lifecycle.initialize({
           masterPassword: options?.masterPassword,
           skipServerDownload: options?.skipServerDownload,
+          accountData: options?.accountData,
           signal: this.signal,
           onSnapshotReset: () => {
             this.lastSnapshotDownloadAt = Date.now();
             this.hasLocalChangesSinceLastDownload = false;
           },
         });
+        await this.deps.onDatabaseActivated?.();
         this.applyIntent('init:success');
       } catch (error) {
         if (error instanceof CancellationError) return;
@@ -332,6 +364,7 @@ export class RuntimeCoordinator {
         forceSnapshotDownload: options?.forceSnapshotDownload,
         signal: this.signal,
       });
+      await this.deps.onDatabaseActivated?.();
       this.applyIntent('switch:success');
     } catch (error) {
       if (error instanceof CancellationError) return;
@@ -343,6 +376,11 @@ export class RuntimeCoordinator {
   // ---- Mutation Execution ----
 
   async executeMutation<T = unknown>(spec: MutationSpec): Promise<MutationResult<T>> {
+    // Coming online starts a short reconnection (catch-up, queue resend,
+    // upload). A write made in that moment waits for it instead of failing:
+    // the first socket of a new workspace connects while its setup is still
+    // writing, and the demo seed failed on that (2026-12-04).
+    if (this.state === 'Reconnecting') await this.waitWhileReconnecting();
     if (!this.statePolicy.canExecuteMutation(this.state)) {
       throw new Error(`Cannot execute mutations in state: ${this.state}`);
     }
@@ -355,6 +393,22 @@ export class RuntimeCoordinator {
       this.hasLocalChangesSinceLastDownload = true;
     }
     return result;
+  }
+
+  private waitWhileReconnecting(): Promise<void> {
+    const limitMs = this.deps.reconnectMutationWaitMs ?? DEFAULT_RECONNECT_MUTATION_WAIT_MS;
+    return new Promise((resolve) => {
+      const done = () => {
+        clearTimeout(timer);
+        unsubscribe();
+        resolve();
+      };
+      const timer = setTimeout(done, limitMs);
+      const unsubscribe = this.onStateChange((next) => {
+        if (next !== 'Reconnecting') done();
+      });
+      if (this.state !== 'Reconnecting') done();
+    });
   }
 
   // ---- Accessors ----
@@ -646,7 +700,7 @@ export class RuntimeCoordinator {
     }
     let restored: boolean | undefined;
     try {
-      restored = await this.activeContext?.dbSync.downloadAndRestore();
+      restored = await this.activeContext?.dbSync.downloadAndRestore({ reason: 'out_of_band' });
     } catch (error) {
       if (error instanceof ApiUnreachableError) {
         this.log('debug', 'Skipped download: API unreachable');
@@ -729,7 +783,42 @@ export class RuntimeCoordinator {
       catchUpInProgress: ctx.sync.isCatchUpInProgress(),
       initialCatchUpSettled: ctx.sync.hasInitialCatchUpSettled(),
       pendingCount: ctx.offlineQueue.peekQueueLength(),
+      receiveIdle: ctx.sync.receiveIdle,
     };
+  }
+
+  /**
+   * Halt the current context's sync (a headless client whose local cache can
+   * no longer be trusted to move forward): the transport is destroyed (no
+   * reconnect, no catch-up recovery), reconnection, connectivity and the
+   * remote-blob retry timer stop, and later snapshot uploads/restores are
+   * no-ops. An upload already past the runUpload check completes. Halt lasts
+   * for this coordinator's lifetime: uploads, restores and reconnects stay off
+   * even if init/switchSpace is called; create a new coordinator to sync
+   * again. The database stays open for reads.
+   */
+  halt(reason: string): void {
+    this.halted = true;
+    this.log('error', 'Runtime halted', { reason });
+    if (this.remoteBlobRetryTimer) {
+      clearTimeout(this.remoteBlobRetryTimer);
+      this.remoteBlobRetryTimer = null;
+    }
+    this.pendingRemoteBlob = null;
+    this.reconnection.stop();
+    this.connectivity.stop();
+    const ctx = this.activeContext;
+    ctx?.sync.destroy();
+    ctx?.dbSync.destroy();
+  }
+
+  /**
+   * Resolves at catch-up completion of the connection opened after the most
+   * recent restore (the current connection's if none happened). No timeout:
+   * never resolves while sync is down or halted.
+   */
+  settledAfterRestore(): Promise<void> {
+    return this.activeContext?.sync.catchUpSettled() ?? Promise.resolve();
   }
 
   async getPendingMutations(): Promise<PendingMutationInfo[]> {
@@ -878,9 +967,26 @@ export class RuntimeCoordinator {
     return this.statePolicy.isInitialized(this.state);
   }
 
-  private clearQueryClient(): void {
+  private clearQueryClient(options?: { keepAccountQueries?: boolean }): void {
     const qc = this.getQueryClient();
     if (!qc) return;
+    const { isAccountQuery } = this.deps;
+    if (options?.keepAccountQueries && isAccountQuery) {
+      const spaceQueries = {
+        predicate: (query: { queryKey: readonly unknown[] }) => !isAccountQuery(query.queryKey),
+      };
+      try {
+        qc.cancelQueries?.(spaceQueries);
+      } catch {
+        /* no-op */
+      }
+      try {
+        qc.removeQueries?.(spaceQueries);
+      } catch {
+        /* no-op */
+      }
+      return;
+    }
     try {
       qc.cancelQueries?.();
     } catch {

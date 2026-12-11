@@ -20,6 +20,22 @@ export class NoAcceptedSpacesError extends Error {
   }
 }
 
+/** No accepted space matches the target (e.g. an external key for a space the user cannot open). */
+export class NoWorkspaceToActivateError extends Error {
+  constructor() {
+    super('No workspace available to activate');
+    this.name = 'NoWorkspaceToActivateError';
+  }
+}
+
+/** listSpaces failed and no cached space list exists: retryable. */
+export class WorkspacesOfflineError extends Error {
+  constructor(cause?: unknown) {
+    super('Unable to load workspaces while offline.', { cause });
+    this.name = 'WorkspacesOfflineError';
+  }
+}
+
 export function isNoAcceptedSpacesError(error: unknown): boolean {
   return error instanceof NoAcceptedSpacesError;
 }
@@ -34,6 +50,21 @@ interface SpaceCatalogServiceDeps {
   log?: RuntimeLogFn;
 }
 
+/**
+ * The profile and space list the caller loaded moments ago. Startup uses them
+ * as they are instead of asking the server again.
+ */
+export interface LoadedAccountData {
+  profile: { primary_space_id?: string | null } | null;
+  spaces: SpaceSummary[];
+}
+
+interface PrepareInitialSpaceOptions {
+  accountData?: LoadedAccountData;
+  /** Called once, as soon as the space that will be opened is known. */
+  onInitialSpaceResolved?(spaceId: string): void;
+}
+
 export class SpaceCatalogService {
   private readonly deps: SpaceCatalogServiceDeps;
 
@@ -44,24 +75,41 @@ export class SpaceCatalogService {
     this.log = deps.log ?? scopedLogger('SpaceCatalogService');
   }
 
-  async prepareInitialSpace(masterPassword: string, signal: AbortSignal): Promise<string> {
-    const profile = await this.loadProfile();
+  async prepareInitialSpace(
+    masterPassword: string,
+    signal: AbortSignal,
+    options: PrepareInitialSpaceOptions = {}
+  ): Promise<string> {
+    const { accountData } = options;
+    // The profile and the space list don't depend on each other: load both at
+    // once, and skip the ones the caller already holds.
+    const [profile, acceptedSpaces] = await Promise.all([
+      accountData ? accountData.profile : this.loadProfile(),
+      this.loadAcceptedSpaces('init', accountData?.spaces),
+    ]);
     checkAbort(signal);
 
-    const acceptedSpaces = await this.loadAcceptedSpaces();
-    checkAbort(signal);
+    // An external key opens exactly one space: provision and activate only that one.
+    const { externalSpaceId } = this.deps.keyVault;
+    const targetSpaces = externalSpaceId
+      ? acceptedSpaces.filter((s) => s.space_id === externalSpaceId)
+      : acceptedSpaces;
 
-    await this.ensureSpaceKeys(acceptedSpaces, masterPassword);
+    const initialSpace = this.deps.spaceRegistry.resolveInitialSpace(
+      targetSpaces,
+      profile?.primary_space_id
+    );
+    // The space to open is known before its key is unwrapped: let the caller
+    // start server work for it now instead of after the key derivation.
+    if (initialSpace) options.onInitialSpaceResolved?.(initialSpace.space_id);
+
+    await this.ensureSpaceKeys(targetSpaces, masterPassword);
     checkAbort(signal);
 
     await this.cleanupStaleDatabases(acceptedSpaces);
 
-    const initialSpace = this.deps.spaceRegistry.resolveInitialSpace(
-      acceptedSpaces,
-      profile?.primary_space_id
-    );
     if (!initialSpace) {
-      throw new Error('No workspace available to activate');
+      throw new NoWorkspaceToActivateError();
     }
     return initialSpace.space_id;
   }
@@ -119,10 +167,13 @@ export class SpaceCatalogService {
     }
   }
 
-  private async loadAcceptedSpaces(purpose: 'init' | 'refresh' = 'init'): Promise<SpaceSummary[]> {
+  private async loadAcceptedSpaces(
+    purpose: 'init' | 'refresh' = 'init',
+    loaded?: SpaceSummary[]
+  ): Promise<SpaceSummary[]> {
     let spaces: SpaceSummary[] = [];
     try {
-      const apiSpaces = await this.deps.listSpaces?.();
+      const apiSpaces = loaded ?? (await this.deps.listSpaces?.());
       spaces = Array.isArray(apiSpaces) ? apiSpaces : [];
     } catch (error) {
       this.log('warn', 'Failed to list spaces; attempting offline cache', {
@@ -133,7 +184,7 @@ export class SpaceCatalogService {
       if (cached?.length) {
         spaces = cached;
       } else {
-        throw new Error('Unable to load workspaces while offline.');
+        throw new WorkspacesOfflineError(error);
       }
     }
 

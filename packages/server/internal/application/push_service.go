@@ -124,6 +124,11 @@ func (s *PushService) ListPendingItems(ctx context.Context, userID, spaceID stri
 	return s.pushRepo.ListPendingItems(ctx, userID)
 }
 
+// GetQueueItem returns one push queue item.
+func (s *PushService) GetQueueItem(ctx context.Context, itemID string) (*domain.PushQueueItem, error) {
+	return s.pushRepo.GetQueueItem(ctx, itemID)
+}
+
 // AckItem acknowledges a push queue item with the given status.
 func (s *PushService) AckItem(ctx context.Context, userID, itemID, status string) error {
 	return s.pushRepo.UpdateItemStatus(ctx, itemID, userID, status)
@@ -150,4 +155,9 @@ func (s *PushService) DeleteUserPushData(ctx context.Context, userID string) err
 	}
 	// Delete token
 	return s.pushRepo.DeleteToken(ctx, userID)
+}
+
+// Backlog returns the server-wide pending push queue (monitoring).
+func (s *PushService) Backlog(ctx context.Context) (*domain.PushBacklog, error) {
+	return s.pushRepo.Backlog(ctx)
 }

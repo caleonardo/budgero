@@ -16,6 +16,39 @@ here, and **issues and pull requests are welcome** — see
 Find version notes and downloads on [GitHub Releases](https://github.com/tombadilo-bombadilo/budgero/releases).
 Maintainers: see the [release procedure](docs/releasing.md).
 
+### Verify a release
+
+Releases after v1.25.2 are signed in the release workflow with
+[Sigstore](https://www.sigstore.dev/) keyless signing: no key to download, the
+signature names the workflow and tag that built it. Replace `vX.Y.Z` with the
+version you install. Use cosign v3 or later.
+
+```sh
+# Docker image
+cosign verify budgero/budgero:vX.Y.Z \
+  --certificate-identity https://github.com/tombadilo-bombadilo/budgero/.github/workflows/release.yml@refs/tags/vX.Y.Z \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+
+# Downloads: verify checksums.txt, then your archive against it
+cosign verify-blob checksums.txt --bundle checksums.txt.sigstore.json \
+  --certificate-identity https://github.com/tombadilo-bombadilo/budgero/.github/workflows/release.yml@refs/tags/vX.Y.Z \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+sha256sum --check --ignore-missing checksums.txt
+```
+
+Build provenance can be checked with the GitHub CLI (for the image's SBOM
+attestation, add `--predicate-type https://spdx.dev/Document/v2.3`):
+
+```sh
+gh attestation verify budgero_linux_amd64.zip --repo tombadilo-bombadilo/budgero \
+  --signer-workflow tombadilo-bombadilo/budgero/.github/workflows/release.yml
+gh attestation verify oci://docker.io/budgero/budgero:vX.Y.Z --repo tombadilo-bombadilo/budgero \
+  --signer-workflow tombadilo-bombadilo/budgero/.github/workflows/release.yml
+```
+
+Each release also has `budgero_sbom.spdx.json`, an SPDX list of every locked npm and
+Go dependency (build tools included).
+
 ## License
 
 Budgero is **open source** under the
@@ -38,6 +71,7 @@ the relicense were published under FSL-1.1-ALv2.
 | `packages/app` | React frontend (Vite, TailwindCSS, PWA) |
 | `packages/core` | Shared TypeScript domain logic: SQLite schema, migrations, services |
 | `packages/runtime` | Local-first runtime: sync transport, mutation execution, encryption |
+| `packages/ops` | Op-code registry: how every mutation executes, undoes and invalidates; shared by the app and non-browser clients |
 | `packages/server` | Go API server (Echo, SQLite) |
 | `packages/sdk-python` | Python SDK for the Push API |
 | `packages/eslint-config` | Shared ESLint configuration |

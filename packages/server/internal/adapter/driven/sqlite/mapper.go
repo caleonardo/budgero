@@ -49,6 +49,7 @@ func ToUser(u *sqlc.User) *domain.User {
 	if u.VariantID.Valid {
 		user.VariantID = &u.VariantID.String
 	}
+	user.PaymentProvider = u.PaymentProvider
 	if u.SubscriptionEndsAt.Valid {
 		user.SubscriptionEndsAt = &u.SubscriptionEndsAt.Time
 	}
@@ -84,6 +85,7 @@ func ToUserPreferences(p *sqlc.UserPreference) *domain.UserPreferences {
 		MobileBudgetLayout:        p.MobileBudgetLayout,
 		MasterPasswordStorageMode: p.MasterPasswordStorageMode,
 		MasterPasswordStorageDays: int(p.MasterPasswordStorageDays),
+		ProductUpdateEmails:       p.ProductUpdateEmails,
 	}
 }
 
@@ -110,6 +112,7 @@ func ToSpaceBlob(b *sqlc.BudgetSpaceBlob) *domain.SpaceBlob {
 		Origin:               origin,
 		PublishedAt:          publishedAt,
 		Published:            b.PublishedAt.Valid,
+		OutOfBandVersion:     b.OutOfBandVersion,
 	}
 }
 

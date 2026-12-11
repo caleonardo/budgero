@@ -257,6 +257,11 @@ export default function DataManagementPage() {
 
       toast.success(t`Database restored successfully!`);
     } catch (error) {
+      // A wrong file is the user's pick, not a bug: say so, don't report it.
+      if ((error as { code?: string })?.code === 'NOT_A_BUDGERO_BACKUP') {
+        toast.error(t`This file is not a Budgero backup. Choose a .db file exported from Budgero.`);
+        return;
+      }
       // Backup file from a newer app version — its schema is ahead of this
       // build; prompt for an update instead of a generic failure.
       if ((error as { code?: string })?.code === 'DB_NEWER_THAN_APP') {
@@ -442,10 +447,16 @@ export default function DataManagementPage() {
                       </span>
                     </PopoverTrigger>
                     <PopoverContent align="start" className="text-sm max-w-xs">
-                      <Trans>
-                        Shared collaborators can’t export workspace data. Ask the workspace owner to
-                        download it for you.
-                      </Trans>
+                      {activeSpace ? (
+                        <Trans>
+                          Shared collaborators can’t export workspace data. Ask the workspace owner
+                          to download it for you.
+                        </Trans>
+                      ) : (
+                        <Trans>
+                          No workspace is open. Open your budget first, then export it from here.
+                        </Trans>
+                      )}
                     </PopoverContent>
                   </Popover>
                 );
@@ -547,9 +558,11 @@ export default function DataManagementPage() {
                   </span>
                 </PopoverTrigger>
                 <PopoverContent align="start" className="text-sm max-w-xs">
-                  {!isOwner
-                    ? t`Only the workspace owner can restore a Budgero Core backup into this workspace.`
-                    : t`Restore is unavailable while your workspace access is locked. Subscribe again to unlock owned workspace changes.`}
+                  {!activeSpace
+                    ? t`No workspace is open. Open your budget first, then restore into it from here.`
+                    : !isOwner
+                      ? t`Only the workspace owner can restore a Budgero Core backup into this workspace.`
+                      : t`Restore is unavailable while your workspace access is locked. Subscribe again to unlock owned workspace changes.`}
                 </PopoverContent>
               </Popover>
             );

@@ -6,7 +6,7 @@ import type { SpaceRegistry } from '../space-registry';
 import type { ConnectivityMonitor } from '../connectivity';
 import type { MutationExecutor } from '../mutation-executor';
 import { SpaceActivationService } from './space-activation-service';
-import type { SpaceCatalogService } from './space-catalog-service';
+import type { LoadedAccountData, SpaceCatalogService } from './space-catalog-service';
 import type { ActiveSpaceSession } from './active-space-session';
 
 interface RuntimeLifecycleServiceDeps {
@@ -20,6 +20,8 @@ interface RuntimeLifecycleServiceDeps {
     start(): void;
     stop(): void;
   };
+  /** Coordinator halted: init must not restart connectivity or reconnection. */
+  isHalted?(): boolean;
   /** Out-of-band blob announced for the active space — owner must download. */
   onRemoteBlobVersion?(spaceId: string, version: number): void;
   log?: RuntimeLogFn;
@@ -28,6 +30,8 @@ interface RuntimeLifecycleServiceDeps {
 interface InitParams {
   masterPassword?: string;
   skipServerDownload?: boolean;
+  /** See RuntimeCoordinator.init. */
+  accountData?: LoadedAccountData;
   signal: AbortSignal;
   onSnapshotReset(): void;
 }
@@ -55,19 +59,35 @@ export class RuntimeLifecycleService {
 
   async initialize(params: InitParams): Promise<void> {
     let { masterPassword } = params;
-    if (!masterPassword) {
-      masterPassword = (await this.deps.keyVault.get()) || undefined;
-    }
-    if (!masterPassword) throw new Error('Master password required for initialization');
+    if (this.deps.keyVault.externalSpaceId) {
+      // External key: the vault never reads the password; nothing is encrypted at rest.
+      masterPassword = '';
+    } else {
+      if (!masterPassword) {
+        masterPassword = (await this.deps.keyVault.get()) || undefined;
+      }
+      if (!masterPassword) throw new Error('Master password required for initialization');
 
-    await this.deps.keyVault.store(masterPassword);
-    this.localPersistenceCipher = createLocalPersistenceCipher(masterPassword);
+      await this.deps.keyVault.store(masterPassword);
+      this.localPersistenceCipher = createLocalPersistenceCipher(masterPassword);
+    }
 
     checkAbort(params.signal);
 
+    // Ask the server where the space stands while its key is still being
+    // unwrapped; activation picks the answer up instead of asking again.
+    let serverState:
+      | { spaceId: string; promise: ReturnType<SpaceActivationService['fetchServerState']> }
+      | undefined;
     const initialSpaceId = await this.deps.spaceCatalog.prepareInitialSpace(
       masterPassword,
-      params.signal
+      params.signal,
+      {
+        accountData: params.accountData,
+        onInitialSpaceResolved: (spaceId) => {
+          serverState = { spaceId, promise: this.deps.activation.fetchServerState(spaceId) };
+        },
+      }
     );
 
     checkAbort(params.signal);
@@ -75,10 +95,15 @@ export class RuntimeLifecycleService {
     await this.activateSpace(initialSpaceId, masterPassword, {
       skipServerDownload: params.skipServerDownload,
       forceServerDownload: true,
+      serverState: serverState?.spaceId === initialSpaceId ? serverState.promise : undefined,
+      // The caller's profile and space list are what this init ran on: they
+      // stay in the query cache instead of being dropped and fetched again.
+      keepAccountQueries: params.accountData !== undefined,
       signal: params.signal,
     });
 
     params.onSnapshotReset();
+    if (this.deps.isHalted?.()) return;
 
     try {
       this.deps.connectivity.start();
@@ -170,6 +195,8 @@ export class RuntimeLifecycleService {
     options: {
       skipServerDownload?: boolean;
       forceServerDownload?: boolean;
+      serverState?: ReturnType<SpaceActivationService['fetchServerState']>;
+      keepAccountQueries?: boolean;
       signal: AbortSignal;
     }
   ): Promise<void> {
@@ -180,8 +207,10 @@ export class RuntimeLifecycleService {
     }
 
     const gen = ++this.generation;
-    const cipher = this.localPersistenceCipher || createLocalPersistenceCipher(masterPassword);
-    this.localPersistenceCipher = cipher;
+    const cipher = this.deps.keyVault.externalSpaceId
+      ? undefined
+      : this.localPersistenceCipher || createLocalPersistenceCipher(masterPassword);
+    this.localPersistenceCipher = cipher ?? null;
 
     const context = await this.deps.activation.activateSpace({
       spaceId,
@@ -191,6 +220,7 @@ export class RuntimeLifecycleService {
       localPersistenceCipher: cipher,
       skipServerDownload: options.skipServerDownload,
       forceServerDownload: options.forceServerDownload,
+      serverState: options.serverState,
       onRemoteMutation: async (op, args, id, offlineQueue, executor) => {
         if (gen !== this.generation) return;
         if (offlineQueue.isApplied(id) || offlineQueue.isInFlight(id)) {
@@ -244,7 +274,7 @@ export class RuntimeLifecycleService {
       throw error;
     }
 
-    this.deps.session.replace(context);
+    this.deps.session.replace(context, { keepAccountQueries: options.keepAccountQueries });
   }
 
   private async applyRemoteMutation(

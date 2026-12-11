@@ -5,6 +5,7 @@ package config
 import (
 	"crypto/rand"
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/caarlos0/env/v11"
@@ -16,6 +17,8 @@ type Config struct {
 	Auth         AuthConfig
 	Database     DatabaseConfig
 	LemonSqueezy LemonSqueezyConfig
+	Creem        CreemConfig
+	Billing      BillingConfig
 	Features     FeatureConfig
 	RateLimit    RateLimitConfig
 	External     ExternalConfig
@@ -26,6 +29,13 @@ type Config struct {
 	Metrics      MetricsConfig
 	// SnapshotHistory configures server-side workspace snapshot history.
 	SnapshotHistory SnapshotHistoryConfig
+	Status          StatusConfig
+}
+
+// StatusConfig protects GET /api/v1/internal/status, the operational numbers
+// an uptime monitor reads. Without a token the endpoint does not exist.
+type StatusConfig struct {
+	Token string `env:"STATUS_API_TOKEN"`
 }
 
 // SnapshotHistoryConfig controls how many replaced workspace snapshots the
@@ -80,6 +90,40 @@ type ServerConfig struct {
 	// hostname, for residential connections with a rotating IP), so they
 	// can set it explicitly instead.
 	SelfHostPublicIP string `env:"SELF_HOST_PUBLIC_IP"`
+
+	// CSPConnectSrc adds sources to the CSP connect-src (space- or
+	// comma-separated, e.g. "http://192.168.1.50:11434" for an AI server on
+	// the LAN over plain http).
+	CSPConnectSrc string `env:"CSP_CONNECT_SRC"`
+	// CSPConnectStrict drops the open "https:" and loopback sources from
+	// connect-src: the browser then reaches only Budgero's own hosts and
+	// CSPConnectSrc. Off by default because user-configured AI endpoints and
+	// SimpleFIN servers can be any https host.
+	CSPConnectStrict bool `env:"CSP_CONNECT_STRICT" envDefault:"false"`
+	// CSPClerkFrontendAPI is the Clerk Frontend API host the cloud build's
+	// publishable key points at (cloud only; dev instances use
+	// <name>.clerk.accounts.dev).
+	CSPClerkFrontendAPI string `env:"CSP_CLERK_FRONTEND_API" envDefault:"clerk.budgero.app"`
+}
+
+var cspSourcePattern = regexp.MustCompile(`^(https?|wss?)://(\*\.)?[A-Za-z0-9.-]+(:([0-9]{1,5}|\*))?(/[A-Za-z0-9._~/%-]*)?$`)
+var cspHostOnlyPattern = regexp.MustCompile(`^[A-Za-z0-9.-]+$`)
+
+// CSPConnectSrcList returns CSPConnectSrc split into sources.
+func (s *ServerConfig) CSPConnectSrcList() []string {
+	return strings.Fields(strings.ReplaceAll(s.CSPConnectSrc, ",", " "))
+}
+
+func (s *ServerConfig) validateCSP() error {
+	for _, src := range s.CSPConnectSrcList() {
+		if !cspSourcePattern.MatchString(src) {
+			return fmt.Errorf("CSP_CONNECT_SRC: %q is not a scheme://host[:port] source", src)
+		}
+	}
+	if s.CSPClerkFrontendAPI != "" && !cspHostOnlyPattern.MatchString(s.CSPClerkFrontendAPI) {
+		return fmt.Errorf("CSP_CLERK_FRONTEND_API: %q is not a host name", s.CSPClerkFrontendAPI)
+	}
+	return nil
 }
 
 // AuthConfig contains authentication and authorization settings.
@@ -119,6 +163,35 @@ type LemonSqueezyConfig struct {
 	// LemonSqueezy dashboard — disabling them in LS blocks checkout entirely,
 	// so the allow-list would become decorative.
 	LegacyVariantIDs []string `env:"LEMONSQUEEZY_LEGACY_VARIANT_IDS" envSeparator:","`
+}
+
+// CreemConfig contains Creem settings. The API key's prefix picks the
+// environment: creem_test_… is test mode (test-api.creem.io).
+type CreemConfig struct {
+	APIKey        string `env:"CREEM_API_KEY"`
+	WebhookSecret string `env:"CREEM_WEBHOOK_SECRET"`
+	// VisibleProductIDs lists the products offered in the plan picker and
+	// allowed for checkout and plan changes. Empty allows every active
+	// recurring product.
+	VisibleProductIDs []string `env:"CREEM_VISIBLE_PRODUCT_IDS" envSeparator:","`
+	// APIBaseURL overrides the API host picked from the key (tests).
+	APIBaseURL string `env:"CREEM_API_BASE_URL"`
+}
+
+// Enabled reports whether Creem is configured.
+func (c *CreemConfig) Enabled() bool { return c.APIKey != "" }
+
+// IsTest reports whether the key is a test-mode key.
+func (c *CreemConfig) IsTest() bool { return strings.HasPrefix(c.APIKey, "creem_test_") }
+
+// BillingConfig picks the provider for new checkouts.
+type BillingConfig struct {
+	// CheckoutProvider is "creem" or "lemonsqueezy". Empty picks Creem when
+	// it is configured, else Lemon Squeezy.
+	CheckoutProvider string `env:"BILLING_CHECKOUT_PROVIDER"`
+	// LedgerIncludeTest keeps provider test-mode payments and subscriptions
+	// in the admin revenue page (QA stacks on sandbox keys). Off in prod.
+	LedgerIncludeTest bool `env:"BILLING_LEDGER_INCLUDE_TEST"`
 }
 
 // FeatureConfig contains feature flags and feature-specific settings.
@@ -218,6 +291,9 @@ func Load() (*Config, error) {
 	for i, id := range cfg.LemonSqueezy.LegacyVariantIDs {
 		cfg.LemonSqueezy.LegacyVariantIDs[i] = strings.TrimSpace(id)
 	}
+	for i, id := range cfg.Creem.VisibleProductIDs {
+		cfg.Creem.VisibleProductIDs[i] = strings.TrimSpace(id)
+	}
 
 	// Default WebSocket origins to AppURL if not specified
 	if len(cfg.WebSocket.AllowedOrigins) == 0 && cfg.Server.AppURL != "" {
@@ -232,21 +308,14 @@ func Load() (*Config, error) {
 	return cfg, nil
 }
 
-// MustLoad loads configuration and panics on error.
-// Use this in main() where recovery isn't possible.
-func MustLoad() *Config {
-	cfg, err := Load()
-	if err != nil {
-		panic(fmt.Sprintf("failed to load config: %v", err))
-	}
-	return cfg
-}
-
 // Validate performs additional validation beyond env parsing.
 func (c *Config) Validate() error {
 	// In SaaS mode, Clerk secret is required
 	if !c.Auth.SelfHostable && c.Auth.ClerkSecretKey == "" {
 		return fmt.Errorf("CLERK_SECRET_KEY is required in SaaS mode")
+	}
+	if err := c.Server.validateCSP(); err != nil {
+		return err
 	}
 
 	return nil

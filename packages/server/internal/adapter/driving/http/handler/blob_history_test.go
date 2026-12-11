@@ -91,7 +91,7 @@ func newHistoryFixture(t *testing.T, opts historyOptions) *historyFixture {
 	f.e.HTTPErrorHandler = appmw.ErrorHandler(tracker, "test")
 	f.e.POST("/api/v1/database/blob", h.PostDatabaseBlob, auth)
 	f.e.GET("/api/v1/database/blob", h.GetDatabaseBlob, auth)
-	f.e.POST("/api/v1/database/upload", h.UploadDatabase, auth)
+	f.e.GET("/api/v1/database/state", h.GetDatabaseState, auth)
 	f.e.GET(historyRoute, h.GetSnapshotHistory, auth)
 	f.e.GET(historyRoute+"/:id", h.GetSnapshotHistoryEntry, auth)
 	f.e.POST(historyRoute+"/:id/restore", h.RestoreSnapshotHistoryEntry, auth)
@@ -140,6 +140,25 @@ func (f *historyFixture) upload(body []byte, baseVersion, mv int64, extra map[st
 		f.t.Fatal(err)
 	}
 	return resp.Version
+}
+
+// outOfBandVersion is the out_of_band_version the state endpoint reports.
+func (f *historyFixture) outOfBandVersion() int64 {
+	f.t.Helper()
+	rec := f.do(http.MethodGet, "/api/v1/database/state?space_id="+f.spaceID, f.ownerID, nil, nil)
+	if rec.Code != http.StatusOK {
+		f.t.Fatalf("state status = %d body %s", rec.Code, rec.Body.String())
+	}
+	var state struct {
+		OutOfBandVersion *int64 `json:"out_of_band_version"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &state); err != nil {
+		f.t.Fatal(err)
+	}
+	if state.OutOfBandVersion == nil {
+		f.t.Fatalf("state has no out_of_band_version: %s", rec.Body.String())
+	}
+	return *state.OutOfBandVersion
 }
 
 type historyListing struct {
@@ -258,28 +277,6 @@ func TestSnapshotHistory_FirstUploadKeepsNothingSecondKeepsReplaced(t *testing.T
 	}
 }
 
-func TestSnapshotHistory_LegacyUploadRouteRecordsHistory(t *testing.T) {
-	f := newHistoryFixture(t, historyOptions{keep: 10, days: 7})
-	legacy := func(body string, mv int64) {
-		rec := f.do(http.MethodPost, "/api/v1/database/upload?space_id="+f.spaceID, f.ownerID, []byte(body),
-			map[string]string{"X-Mutation-Version": strconv.FormatInt(mv, 10)})
-		if rec.Code != http.StatusOK {
-			t.Fatalf("legacy upload status = %d body %s", rec.Code, rec.Body.String())
-		}
-	}
-	legacy("legacy-one", 5)
-	legacy("legacy-two", 6)
-
-	l := f.list(f.ownerID)
-	if len(l.Entries) != 1 || l.Entries[0].SyncVersion != 1 || l.Entries[0].MutationVersion != 5 {
-		t.Fatalf("entries = %+v", l.Entries)
-	}
-	kept, err := os.ReadFile(filepath.Join(f.historyDir(), "1.db"))
-	if err != nil || string(kept) != "legacy-one" {
-		t.Fatalf("history file = %q, %v", kept, err)
-	}
-}
-
 func TestSnapshotHistory_OriginOfReplacedSnapshotIsKept(t *testing.T) {
 	f := newHistoryFixture(t, historyOptions{keep: 10, days: 7})
 
@@ -292,6 +289,39 @@ func TestSnapshotHistory_OriginOfReplacedSnapshotIsKept(t *testing.T) {
 	l := f.list(f.ownerID)
 	if len(l.Entries) != 1 || l.Entries[0].Origin != originOutOfBand || l.Current.Origin != originSync {
 		t.Fatalf("listing = %+v", l)
+	}
+}
+
+// A restore keeps the change-log position, so devices can only tell they hold
+// an older snapshot from the version of the latest out-of-band publish.
+func TestDatabaseState_ReportsLatestOutOfBandVersion(t *testing.T) {
+	f := newHistoryFixture(t, historyOptions{keep: 10, days: 7})
+
+	v1 := f.upload([]byte("synced"), 0, 28650, nil)
+	if got := f.outOfBandVersion(); got != 0 {
+		t.Fatalf("out_of_band_version before any restore = %d, want 0", got)
+	}
+
+	// Restore from a file on another device: same log position.
+	v2 := f.upload([]byte("restored"), v1, 28650, map[string]string{"X-Out-Of-Band": "1"})
+	if got := f.outOfBandVersion(); got != v2 {
+		t.Fatalf("out_of_band_version after restore = %d, want %d", got, v2)
+	}
+
+	// Later normal uploads keep it.
+	v3 := f.upload([]byte("synced-after"), v2, 28651, nil)
+	if got := f.outOfBandVersion(); got != v2 {
+		t.Fatalf("out_of_band_version after sync upload = %d, want %d", got, v2)
+	}
+
+	// Promoting a kept snapshot from history is a restore too.
+	entryID := f.list(f.ownerID).Entries[0].ID
+	rec := f.do(http.MethodPost, fmt.Sprintf("%s/%d/restore?space_id=%s", historyRoute, entryID, f.spaceID), f.ownerID, nil, nil)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("restore status = %d body %s", rec.Code, rec.Body.String())
+	}
+	if got := f.outOfBandVersion(); got != v3+1 {
+		t.Fatalf("out_of_band_version after history restore = %d, want %d", got, v3+1)
 	}
 }
 
@@ -667,19 +697,6 @@ func TestSnapshotHistory_ShrinkWarningReportedOnce(t *testing.T) {
 		// Still accepted, and the large one is kept.
 		if f.currentBytes() != "tiny" || f.list(f.ownerID).Entries[0].SizeBytes != int64(len(big)) {
 			t.Fatal("shrunk upload not accepted or previous snapshot not kept")
-		}
-	})
-
-	t.Run("legacy route", func(t *testing.T) {
-		f := newHistoryFixture(t, historyOptions{keep: 10, days: 7})
-		f.upload(big, 0, 100, nil)
-		rec := f.do(http.MethodPost, "/api/v1/database/upload?space_id="+f.spaceID, f.ownerID, []byte("tiny"),
-			map[string]string{"X-Mutation-Version": "101"})
-		if rec.Code != http.StatusOK {
-			t.Fatalf("legacy upload status = %d", rec.Code)
-		}
-		if got := f.exceptionCodes(); fmt.Sprint(got) != "[snapshot_shrink]" {
-			t.Fatalf("exceptions = %v", got)
 		}
 	})
 

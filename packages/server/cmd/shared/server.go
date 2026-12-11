@@ -104,6 +104,9 @@ func Run(selfHost bool) {
 	// Metrics next, so it sees the final status of everything below (incl.
 	// recovered panics and rate-limit rejections). No-op unless metrics are enabled.
 	e.Use(appmw.Metrics(telemetry))
+	// Last hour of request outcomes for GET /api/v1/internal/status.
+	ops := appmw.NewOpsWindow()
+	e.Use(appmw.OpsStats(ops))
 	// Panics reach the central error handler as errors (one log line with
 	// the stack, one $exception) instead of being printed by Echo's logger.
 	e.Use(middleware.RecoverWithConfig(appmw.RecoverConfig()))
@@ -232,6 +235,9 @@ func Run(selfHost bool) {
 		}
 	}
 
+	// Delete expired access key pairing bundles.
+	go services.AccessKey.RunPairingSweeper(context.Background(), time.Minute)
+
 	// Keep today's exchange rates warm for recently used currency pairs.
 	go application.NewRateRefresher(services.ExchangeRate).Run(context.Background())
 
@@ -243,6 +249,7 @@ func Run(selfHost bool) {
 		LatestVersion:        newLatestVersionSource(cfg, selfHost),
 		Telemetry:            telemetry,
 	})
+	h.SetOpsWindow(ops)
 	if !selfHost {
 		h.StartProviderSyncLoop(context.Background(), time.Hour)
 	}
@@ -361,23 +368,25 @@ func wireServices(dbConn *sql.DB, cfg *config.Config, selfHost bool, telemetry e
 	queries := sqlc.New(dbConn)
 
 	repos := &application.Repositories{
-		User:             sqlite.NewUserRepository(queries),
-		Space:            sqlite.NewSpaceRepository(queries),
-		Credential:       sqlite.NewCredentialRepository(queries),
-		Entitlement:      sqlite.NewEntitlementRepository(queries),
-		Sync:             sqlite.NewSyncRepository(queries),
-		Push:             sqlite.NewPushRepository(queries),
-		ExchangeRate:     sqlite.NewExchangeRateRepository(queries),
-		Activity:         sqlite.NewActivityRepository(dbConn, queries),
-		Admin:            sqlite.NewAdminRepository(queries),
-		DatabaseBrowser:  sqlite.NewDatabaseBrowserRepository(dbConn),
-		Feedback:         sqlite.NewFeedbackRepository(dbConn),
-		UpdatePing:       sqlite.NewUpdatePingRepository(dbConn),
-		UserPurge:        sqlite.NewUserPurgeRepository(dbConn),
-		CurrencyProvider: currencyapi.New(cfg.External.CurrencyAPIBaseURL),
-		AnalyticsSender:  newAnalyticsSender(cfg, selfHost),
-		Telemetry:        telemetry,
-		Queries:          queries,
+		User:               sqlite.NewUserRepository(queries),
+		Space:              sqlite.NewSpaceRepository(queries),
+		Credential:         sqlite.NewCredentialRepository(queries),
+		Entitlement:        sqlite.NewEntitlementRepository(queries),
+		Sync:               sqlite.NewSyncRepository(queries),
+		Push:               sqlite.NewPushRepository(queries),
+		ExchangeRate:       sqlite.NewExchangeRateRepository(queries),
+		Activity:           sqlite.NewActivityRepository(dbConn, queries),
+		Admin:              sqlite.NewAdminRepository(queries),
+		DatabaseBrowser:    sqlite.NewDatabaseBrowserRepository(dbConn),
+		Feedback:           sqlite.NewFeedbackRepository(dbConn),
+		UpdatePing:         sqlite.NewUpdatePingRepository(dbConn),
+		UserPurge:          sqlite.NewUserPurgeRepository(dbConn),
+		SettlementApproval: sqlite.NewSettlementApprovalRepository(queries),
+		AccessKey:          sqlite.NewAccessKeyRepository(queries),
+		CurrencyProvider:   currencyapi.New(cfg.External.CurrencyAPIBaseURL),
+		AnalyticsSender:    newAnalyticsSender(cfg, selfHost),
+		Telemetry:          telemetry,
+		Queries:            queries,
 	}
 
 	return application.NewServices(repos, cfg)
@@ -540,6 +549,10 @@ func setPWAHeaders(c echo.Context, path string) {
 		// deployment can publish a new entrypoint without leaving clients on a
 		// stale PWA shell for the asset cache lifetime.
 		c.Response().Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
+	case strings.HasPrefix(path, "/boot/"):
+		// Unhashed boot scripts loaded by index.html (kept out of the HTML for
+		// the CSP); revalidate so a deployment's version is picked up.
+		c.Response().Header().Set("Cache-Control", "no-cache")
 	case strings.HasSuffix(path, ".webmanifest"):
 		c.Response().Header().Set("Cache-Control", "public, max-age=86400")
 	default:
@@ -553,7 +566,8 @@ func getContentType(path string) string {
 	switch {
 	case strings.HasSuffix(path, ".webmanifest"):
 		return "application/manifest+json"
-	case strings.HasSuffix(path, ".js"):
+	case strings.HasSuffix(path, ".js"), strings.HasSuffix(path, ".mjs"):
+		// Module workers (e.g. the pdf.js worker) refuse non-JS types under nosniff.
 		return "application/javascript"
 	case strings.HasSuffix(path, ".css"):
 		return "text/css"

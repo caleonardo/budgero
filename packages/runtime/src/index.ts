@@ -99,6 +99,7 @@ export type {
 // Components
 export {
   KeyVault,
+  ExternalKeyMismatchError,
   MasterPasswordStore,
   masterPasswordStore,
   IndexedDBStore,
@@ -112,7 +113,12 @@ export type { KeyVaultDeps, MasterPasswordPersistenceSetting } from './key-vault
 export { ConnectivityMonitor } from './connectivity';
 export type { ConnectivityListener } from './connectivity';
 
-export { OfflineQueue, IndexedDBQueueStorage, InMemoryQueueStorage } from './offline-queue';
+export {
+  OfflineQueue,
+  IndexedDBQueueStorage,
+  InMemoryQueueStorage,
+  deserializeMutation,
+} from './offline-queue';
 export type { QueueStorage } from './offline-queue';
 
 export { SpaceRegistry } from './space-registry';
@@ -153,12 +159,18 @@ export type {
 } from './sync-transport';
 
 export { DatabaseSync, DatabaseLoader } from './database-sync';
+export { readSnapshotVersions } from './database-sync';
 export type { MigrationRunner } from './database-sync';
 
 export { MutationExecutor } from './mutation-executor';
 export type { ExecuteResult } from './mutation-executor';
 
-export { RuntimeCoordinator } from './coordinator';
+export {
+  RuntimeCoordinator,
+  NoAcceptedSpacesError,
+  NoWorkspaceToActivateError,
+  WorkspacesOfflineError,
+} from './coordinator';
 export type {
   PendingMutationInfo,
   RuntimeCoordinatorDeps,
@@ -166,4 +178,5 @@ export type {
   SyncDiagnostics,
   SpaceActivationOutcome,
   SpaceActivationPath,
+  LoadedAccountData,
 } from './coordinator';

@@ -10,11 +10,7 @@ import type {
   RuntimeCoordinatorDeps,
   WebDatabaseInstance as RuntimeWebDatabaseInstance,
 } from '@budgero/runtime';
-import {
-  executeMutationOp,
-  getUndoSpec,
-  getInvalidatesForOp,
-} from '@shared/mutations/op-code-registry';
+import { executeMutationOp, getUndoSpec, getInvalidatesForOp } from '@budgero/ops';
 import {
   MigrationRunner as CoreMigrationRunner,
   getMaxSupportedSchemaVersion,
@@ -22,6 +18,7 @@ import {
   reconcileSpaceScope,
 } from '@budgero/core/browser';
 import { IS_SELF_HOSTABLE_BUILD } from '@shared/lib/env';
+import { isAccountQuery } from '@shared/runtime/account-queries';
 import { useUndoStore } from '@shared/mutations/UndoStore';
 
 type MigrationDatabase = ConstructorParameters<typeof CoreMigrationRunner>[0];
@@ -197,6 +194,8 @@ export function createRuntimeDeps(): RuntimeCoordinatorDeps {
     },
 
     // recordHistory and getQueryClient are set by AppRuntime after ServiceManager init
+
+    isAccountQuery,
 
     syncTransportPolicy: {
       onFormatTooNew: () => {

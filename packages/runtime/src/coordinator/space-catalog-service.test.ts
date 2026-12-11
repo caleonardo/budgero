@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { isNoAcceptedSpacesError, SpaceCatalogService } from './space-catalog-service';
+import {
+  isNoAcceptedSpacesError,
+  NoWorkspaceToActivateError,
+  SpaceCatalogService,
+  WorkspacesOfflineError,
+} from './space-catalog-service';
 
 const accepted = {
   space_id: 's1',
@@ -45,6 +50,103 @@ describe('SpaceCatalogService', () => {
     expect(spaceId).toBe('s1');
     expect(spaceRegistry.setAvailableSpaces).toHaveBeenCalledWith([accepted]);
     expect(keyVault.ensureSpaceKey).toHaveBeenCalledWith('s1', 'master', [accepted]);
+  });
+
+  it('uses the account data the caller loaded instead of asking the server again', async () => {
+    const keyVault = {
+      ensureSpaceKey: vi.fn(async () => new Uint8Array([1])),
+      pruneKeys: vi.fn(),
+      getMasterPassword: vi.fn(() => 'master'),
+    };
+    const spaceRegistry = {
+      resolveInitialSpace: vi.fn(() => accepted),
+      setAvailableSpaces: vi.fn(),
+      loadCachedSpaceSummaries: vi.fn(() => null),
+    };
+    const listSpaces = vi.fn(async () => []);
+    const getProfile = vi.fn(async () => null);
+    const service = new SpaceCatalogService({
+      listSpaces,
+      getProfile,
+      keyVault: keyVault as never,
+      spaceRegistry: spaceRegistry as never,
+    });
+
+    const spaceId = await service.prepareInitialSpace('master', new AbortController().signal, {
+      accountData: { profile: { primary_space_id: 's1' }, spaces: [accepted, pending] as never },
+    });
+
+    expect(spaceId).toBe('s1');
+    expect(listSpaces).not.toHaveBeenCalled();
+    expect(getProfile).not.toHaveBeenCalled();
+    expect(spaceRegistry.setAvailableSpaces).toHaveBeenCalledWith([accepted]);
+    expect(spaceRegistry.resolveInitialSpace).toHaveBeenCalledWith([accepted], 's1');
+  });
+
+  it('reports no accepted spaces for loaded account data too', async () => {
+    const service = new SpaceCatalogService({
+      listSpaces: vi.fn(async () => [accepted] as never),
+      keyVault: { ensureSpaceKey: vi.fn() } as never,
+      spaceRegistry: { setAvailableSpaces: vi.fn() } as never,
+    });
+
+    await expect(
+      service.prepareInitialSpace('master', new AbortController().signal, {
+        accountData: { profile: null, spaces: [pending] as never },
+      })
+    ).rejects.toSatisfy(isNoAcceptedSpacesError);
+  });
+
+  it('loads the profile and the space list at the same time', async () => {
+    const started: string[] = [];
+    let releaseProfile: (value: null) => void = () => {};
+    const service = new SpaceCatalogService({
+      getProfile: () => {
+        started.push('profile');
+        return new Promise<null>((resolve) => {
+          releaseProfile = resolve;
+        });
+      },
+      listSpaces: async () => {
+        started.push('spaces');
+        return [accepted] as never;
+      },
+      keyVault: { ensureSpaceKey: vi.fn(async () => new Uint8Array([1])) } as never,
+      spaceRegistry: {
+        resolveInitialSpace: vi.fn(() => accepted),
+        setAvailableSpaces: vi.fn(),
+      } as never,
+    });
+
+    const prepared = service.prepareInitialSpace('master', new AbortController().signal);
+    await Promise.resolve();
+    expect(started).toEqual(['profile', 'spaces']);
+    releaseProfile(null);
+    await expect(prepared).resolves.toBe('s1');
+  });
+
+  it('names the space to open before its key is unwrapped', async () => {
+    const order: string[] = [];
+    const service = new SpaceCatalogService({
+      listSpaces: async () => [accepted] as never,
+      getProfile: async () => null,
+      keyVault: {
+        ensureSpaceKey: vi.fn(async () => {
+          order.push('key');
+          return new Uint8Array([1]);
+        }),
+      } as never,
+      spaceRegistry: {
+        resolveInitialSpace: vi.fn(() => accepted),
+        setAvailableSpaces: vi.fn(),
+      } as never,
+    });
+
+    await service.prepareInitialSpace('master', new AbortController().signal, {
+      onInitialSpaceResolved: (spaceId) => order.push(`resolved:${spaceId}`),
+    });
+
+    expect(order).toEqual(['resolved:s1', 'key']);
   });
 
   it('falls back to cached spaces when listSpaces fails', async () => {
@@ -244,6 +346,34 @@ describe('SpaceCatalogService', () => {
     await expect(
       service.prepareInitialSpace('master', new AbortController().signal)
     ).rejects.toThrow('No workspace available to activate');
+    await expect(
+      service.prepareInitialSpace('master', new AbortController().signal)
+    ).rejects.toBeInstanceOf(NoWorkspaceToActivateError);
+  });
+
+  it('rejects with NoWorkspaceToActivateError when the external key space is not accepted', async () => {
+    const ensureSpaceKey = vi.fn(async () => new Uint8Array([1]));
+    const service = new SpaceCatalogService({
+      listSpaces: async () => [accepted],
+      keyVault: {
+        externalSpaceId: 'not-mine',
+        ensureSpaceKey,
+        pruneKeys: vi.fn(),
+        getMasterPassword: vi.fn(() => ''),
+      } as never,
+      spaceRegistry: {
+        resolveInitialSpace: vi.fn((spaces: (typeof accepted)[]) => spaces[0] ?? null),
+        setAvailableSpaces: vi.fn(),
+        loadCachedSpaceSummaries: vi.fn(() => null),
+        getActiveSpaceId: vi.fn(() => null),
+        notifyActiveSpaceChange: vi.fn(),
+      } as never,
+    });
+
+    await expect(
+      service.prepareInitialSpace('', new AbortController().signal)
+    ).rejects.toBeInstanceOf(NoWorkspaceToActivateError);
+    expect(ensureSpaceKey).not.toHaveBeenCalled();
   });
 
   it('handles profile and cleanup failures while keeping flow alive', async () => {
@@ -383,9 +513,12 @@ describe('SpaceCatalogService', () => {
       } as never,
       log,
     });
-    await expect(
-      withListError.prepareInitialSpace('master', new AbortController().signal)
-    ).rejects.toThrow('Unable to load workspaces while offline.');
+    const offline = await withListError
+      .prepareInitialSpace('master', new AbortController().signal)
+      .catch((e: unknown) => e);
+    expect(offline).toBeInstanceOf(WorkspacesOfflineError);
+    expect((offline as Error).message).toBe('Unable to load workspaces while offline.');
+    expect((offline as WorkspacesOfflineError).cause).toBe('offline');
     expect(log).toHaveBeenCalledWith(
       'warn',
       'Failed to list spaces; attempting offline cache',

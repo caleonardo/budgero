@@ -24,10 +24,17 @@ import type {
   ClerkSyncResult,
   FeedbackBroadcastResult,
   FeedbackBroadcastStatus,
+  ReleaseBroadcastPreview,
+  ReleaseBroadcastRun,
+  ReleaseBroadcastStatus,
+  ReleaseBroadcastTestResult,
   AnalyticsGranularity,
   StickinessAnalytics,
   SelfHostInstallSummary,
   SignupSeries,
+  RevenueGranularity,
+  RevenueReport,
+  RevenueSyncResult,
 } from '@features/admin/model/admin-dashboard';
 
 // Admin ad-hoc SQL can scan large tables; give it more room than the 15s
@@ -94,6 +101,27 @@ export function useAdminApi() {
           ADMIN_QUERY_TIMEOUT_MS
         ),
 
+      // New version email (SaaS only). Content comes from the changelog the
+      // server embeds; the send runs in the background, so poll the status.
+      getReleaseBroadcastStatus: (version?: string) =>
+        apiClient.get<ReleaseBroadcastStatus>(
+          `/admin/broadcast/release${version ? `?version=${encodeURIComponent(version)}` : ''}`
+        ),
+      getReleaseBroadcastPreview: (version: string, subject?: string) => {
+        const params = new URLSearchParams({ version });
+        if (subject) params.set('subject', subject);
+        return apiClient.get<ReleaseBroadcastPreview>(
+          `/admin/broadcast/release/preview?${params.toString()}`
+        );
+      },
+      sendReleaseBroadcastTest: (version: string, subject?: string) =>
+        apiClient.post<ReleaseBroadcastTestResult>('/admin/broadcast/release/test', {
+          version,
+          subject,
+        }),
+      startReleaseBroadcast: (version: string, subject?: string) =>
+        apiClient.post<ReleaseBroadcastRun>('/admin/broadcast/release', { version, subject }),
+
       // Stickiness analytics: DAU/MAU + signup-cohort retention (SaaS only)
       getStickinessAnalytics: (
         from: string,
@@ -115,6 +143,13 @@ export function useAdminApi() {
         const params = new URLSearchParams({ from, to, granularity });
         return apiClient.get<SignupSeries>(`/admin/signups?${params.toString()}`);
       },
+
+      // Revenue page: payments, MRR, subscriptions, churn, trial→paid (SaaS only)
+      getRevenue: (from: string, to: string, granularity: RevenueGranularity) => {
+        const params = new URLSearchParams({ from, to, granularity });
+        return apiClient.get<RevenueReport>(`/admin/revenue?${params.toString()}`);
+      },
+      syncRevenue: () => apiClient.post<RevenueSyncResult>('/admin/revenue/sync'),
 
       // Weekly active self-host installs from the update check (SaaS only)
       getSelfHostInstalls: () => apiClient.get<SelfHostInstallSummary>('/admin/selfhost-installs'),

@@ -106,20 +106,22 @@ func NewTestServices(t *testing.T, selfHost bool) (*sql.DB, *sqlc.Queries, *appl
 
 	// Create repositories and services
 	repos := &application.Repositories{
-		User:            sqlite.NewUserRepository(queries),
-		Space:           sqlite.NewSpaceRepository(queries),
-		Credential:      sqlite.NewCredentialRepository(queries),
-		Entitlement:     sqlite.NewEntitlementRepository(queries),
-		Sync:            sqlite.NewSyncRepository(queries),
-		Push:            sqlite.NewPushRepository(queries),
-		ExchangeRate:    sqlite.NewExchangeRateRepository(queries),
-		Activity:        sqlite.NewActivityRepository(sqlDB, queries),
-		Admin:           sqlite.NewAdminRepository(queries),
-		DatabaseBrowser: sqlite.NewDatabaseBrowserRepository(sqlDB),
-		Feedback:        sqlite.NewFeedbackRepository(sqlDB),
-		UpdatePing:      sqlite.NewUpdatePingRepository(sqlDB),
-		UserPurge:       sqlite.NewUserPurgeRepository(sqlDB),
-		Queries:         queries,
+		User:               sqlite.NewUserRepository(queries),
+		Space:              sqlite.NewSpaceRepository(queries),
+		Credential:         sqlite.NewCredentialRepository(queries),
+		Entitlement:        sqlite.NewEntitlementRepository(queries),
+		Sync:               sqlite.NewSyncRepository(queries),
+		Push:               sqlite.NewPushRepository(queries),
+		ExchangeRate:       sqlite.NewExchangeRateRepository(queries),
+		Activity:           sqlite.NewActivityRepository(sqlDB, queries),
+		Admin:              sqlite.NewAdminRepository(queries),
+		DatabaseBrowser:    sqlite.NewDatabaseBrowserRepository(sqlDB),
+		Feedback:           sqlite.NewFeedbackRepository(sqlDB),
+		UpdatePing:         sqlite.NewUpdatePingRepository(sqlDB),
+		UserPurge:          sqlite.NewUserPurgeRepository(sqlDB),
+		SettlementApproval: sqlite.NewSettlementApprovalRepository(queries),
+		AccessKey:          sqlite.NewAccessKeyRepository(queries),
+		Queries:            queries,
 		// No CurrencyProvider: service-level tests exercise the cache path;
 		// provider behavior is covered by fakes in dedicated tests.
 	}
@@ -144,60 +146,6 @@ func SeedUser(t *testing.T, queries *sqlc.Queries, email string) string {
 	})
 	if err != nil {
 		t.Fatalf("failed to seed user: %v", err)
-	}
-
-	return userID
-}
-
-// SeedUserWithStatus creates a test user with specific subscription status.
-func SeedUserWithStatus(t *testing.T, sqlDB *sql.DB, queries *sqlc.Queries, email, status string, trialEndsAt, subscriptionEndsAt, currentPeriodEnd *time.Time) string {
-	t.Helper()
-
-	userID := GenerateID()
-	ctx := context.Background()
-
-	params := sqlc.CreateUserParams{
-		ID:                 userID,
-		Name:               "Test User",
-		Email:              email,
-		SubscriptionStatus: sql.NullString{String: status, Valid: true},
-		CreatedAt:          sql.NullTime{Time: time.Now(), Valid: true},
-	}
-
-	if trialEndsAt != nil {
-		params.TrialEndsAt = sql.NullTime{Time: *trialEndsAt, Valid: true}
-	}
-
-	_, err := queries.CreateUser(ctx, params)
-	if err != nil {
-		t.Fatalf("failed to seed user: %v", err)
-	}
-
-	// Update subscription fields if needed using raw SQL
-	if subscriptionEndsAt != nil || currentPeriodEnd != nil {
-		updateSQL := "UPDATE users SET "
-		args := []interface{}{}
-		first := true
-
-		if subscriptionEndsAt != nil {
-			updateSQL += "subscription_ends_at = ?"
-			args = append(args, *subscriptionEndsAt)
-			first = false
-		}
-		if currentPeriodEnd != nil {
-			if !first {
-				updateSQL += ", "
-			}
-			updateSQL += "current_period_end = ?"
-			args = append(args, *currentPeriodEnd)
-		}
-		updateSQL += " WHERE id = ?"
-		args = append(args, userID)
-
-		_, err := sqlDB.ExecContext(ctx, updateSQL, args...)
-		if err != nil {
-			t.Fatalf("failed to update user subscription fields: %v", err)
-		}
 	}
 
 	return userID
@@ -375,15 +323,6 @@ func GenerateSecret() string { return generateRandom(32, "secret") }
 
 // GenerateHash generates a unique hash for testing.
 func GenerateHash() string { return generateRandom(32, "hash") }
-
-// AssertTimeWithin asserts that the given time is within the specified duration from now.
-func AssertTimeWithin(t *testing.T, actual time.Time, duration time.Duration) {
-	t.Helper()
-	now := time.Now()
-	if actual.Before(now.Add(-duration)) || actual.After(now.Add(duration)) {
-		t.Errorf("time %v is not within %v of now (%v)", actual, duration, now)
-	}
-}
 
 // SeedCredential creates a local credential for a user in self-host mode.
 func SeedCredential(t *testing.T, queries *sqlc.Queries, userID, passwordHash string, isAdmin bool) error {

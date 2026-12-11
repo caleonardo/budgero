@@ -13,7 +13,7 @@ import { BLOB_VERSION_STORAGE_PREFIX } from '../types/storage-keys';
 import { errorMessage, isDecryptionError } from '../utils/diagnostics';
 import { readStoredVersion, writeStoredVersion } from '../utils/stored-version';
 import { scopedLogger, type RuntimeLogFn } from '../logging';
-import type { DatabaseSyncDeps, WebDatabaseInstance } from '../types';
+import type { DatabaseSyncDeps, RestoreReason, WebDatabaseInstance } from '../types';
 import { downloadSnapshot, type DownloadedSnapshot } from './snapshot-download';
 
 const DEFAULT_UPLOAD_MUTATION_THRESHOLD = 20;
@@ -194,6 +194,7 @@ export class DatabaseSync {
   }
 
   private async runUpload(options?: { outOfBand?: boolean }): Promise<void> {
+    if (this.deps.isHalted?.()) return;
     const db = this.deps.getDatabase();
     if (!db) return;
     if (!options?.outOfBand && this.deps.canUploadSnapshot && !this.deps.canUploadSnapshot()) {
@@ -291,6 +292,10 @@ export class DatabaseSync {
     keyVersion: number,
     outOfBand?: boolean
   ): Promise<void> {
+    if (this.deps.allowUpload && !this.deps.allowUpload()) {
+      this.log('debug', 'Upload skipped: gated by allowUpload');
+      return;
+    }
     // Never capture mid-operation (an upload's own awaits can let one start).
     // Nothing may await between this check and backup() below.
     if (this.activeOperations > 0) {
@@ -420,16 +425,23 @@ export class DatabaseSync {
    * Download and restore directly into the current database.
    * This is the combined operation that SnapshotStore.downloadLatest() did.
    */
-  async downloadAndRestore(): Promise<boolean> {
+  async downloadAndRestore(opts?: { reason?: RestoreReason }): Promise<boolean> {
+    if (this.deps.isHalted?.()) return false;
     const decrypted = await this.download();
-    if (!decrypted) return false;
+    // halt() may land while the blob downloads or the local persist flushes.
+    if (!decrypted || this.deps.isHalted?.()) return false;
 
     const db = this.deps.getDatabase();
     if (!db) {
       throw new Error('No database available for restore');
     }
 
+    // Awaited only when the wiring returns a promise: no extra tick otherwise.
+    const before = this.deps.beforeRestore?.({ reason: opts?.reason });
+    if (before) await before;
+
     await this.flushLocalPersistence();
+    if (this.deps.isHalted?.()) return false;
     await db.restore(decrypted);
     this.log('info', 'Database restored via restore()');
 

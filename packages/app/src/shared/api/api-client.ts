@@ -2,6 +2,7 @@ import type {
   BudgetSpaceSummary,
   BudgetSpaceMember,
   BudgetSpaceInvite,
+  SettlementApprovalDto,
   SpaceInviteInspection,
 } from '@shared/model/budget-spaces';
 import {
@@ -9,7 +10,7 @@ import {
   SYNC_PROTOCOL_VERSION,
   getClientSessionId,
 } from '@budgero/runtime';
-import { getGlobalToken } from '@shared/lib/clerk-token-manager';
+import { getGlobalToken, getLastTokenMiss, isSignedIn } from '@shared/lib/clerk-token-manager';
 import { notifyUpdateRequired } from '@shared/lib/update-required';
 import { IS_SELF_HOSTABLE_BUILD } from '@shared/lib/env';
 import { useSelfHostAuth } from '@shared/model/useSelfHostAuth';
@@ -17,6 +18,15 @@ import { useSelfHostAuth } from '@shared/model/useSelfHostAuth';
 export class ApiError extends Error {
   /** Server-minted X-Request-Id of the failed call, for correlating error reports with server logs. */
   public requestId?: string;
+
+  /** API route of the failed call with IDs and query removed (e.g. `/profile/onboarding`). */
+  public route?: string;
+
+  /** Whether the failed call carried an auth token. */
+  public sentToken?: boolean;
+
+  /** Why no token was available, when the call went out without one. */
+  public tokenMiss?: string;
 
   constructor(
     message: string,
@@ -28,6 +38,37 @@ export class ApiError extends Error {
     this.name = 'ApiError';
     if (requestId && /^[A-Za-z0-9_-]{8,64}$/.test(requestId)) this.requestId = requestId;
   }
+}
+
+/** Wait before asking once more for a token a signed-in user should have. */
+const TOKEN_RETRY_MS = 500;
+
+/**
+ * An endpoint as a route: no query, IDs replaced by `:id`. Only our own path
+ * segments remain, so it can go into error reports.
+ */
+export function apiRouteOf(endpoint: string): string {
+  const path = endpoint.split(/[?#]/)[0] ?? '';
+  return path
+    .split('/')
+    .map((segment) =>
+      /^\d+$/.test(segment) ||
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(segment) ||
+      /^(user|sub|ctm|txn|pri|space)_/i.test(segment) ||
+      /^[A-Za-z0-9_-]{20,}$/.test(segment)
+        ? ':id'
+        : segment
+    )
+    .join('/');
+}
+
+async function resolveToken(): Promise<string | null> {
+  const token = await getGlobalToken();
+  if (token || IS_SELF_HOSTABLE_BUILD || !isSignedIn()) return token;
+  // Signed in but no token (Clerk refreshing, slow network): one more try,
+  // since a request without a token only earns a 401.
+  await new Promise((resolve) => setTimeout(resolve, TOKEN_RETRY_MS));
+  return getGlobalToken();
 }
 
 class ApiClient {
@@ -69,7 +110,13 @@ class ApiClient {
   ): Promise<Response> {
     const url = `${this.baseUrl}${endpoint}`;
 
-    const token = await getGlobalToken();
+    const token = await resolveToken();
+    const tagged = (error: ApiError): ApiError => {
+      error.route = apiRouteOf(endpoint);
+      error.sentToken = Boolean(token);
+      if (!token) error.tokenMiss = getLastTokenMiss() ?? undefined;
+      return error;
+    };
 
     const controller = new AbortController();
     const timeoutId =
@@ -99,11 +146,13 @@ class ApiClient {
           notifyUpdateRequired('server-426');
         }
         const errorText = await response.text();
-        throw new ApiError(
-          errorText || `HTTP ${response.status}`,
-          response.status,
-          errorText,
-          response.headers.get('x-request-id')
+        throw tagged(
+          new ApiError(
+            errorText || `HTTP ${response.status}`,
+            response.status,
+            errorText,
+            response.headers.get('x-request-id')
+          )
         );
       }
 
@@ -117,10 +166,10 @@ class ApiClient {
         throw error;
       }
       if (error instanceof Error && error.name === 'AbortError') {
-        throw new ApiError('Request timeout', 0, 'timeout');
+        throw tagged(new ApiError('Request timeout', 0, 'timeout'));
       }
 
-      throw new ApiError(`Network error: ${error}`, 0);
+      throw tagged(new ApiError(`Network error: ${error}`, 0));
     }
   }
 
@@ -243,9 +292,22 @@ export const authApi = {
       { is_set: isSet }
     ),
   resetMasterPassword: () => apiClient.post<{ success: boolean }>('/profile/master-password/reset'),
-  updateOnboarding: (payload: { status: string; snoozed_until?: string | null }) =>
-    apiClient.post('/profile/onboarding', payload),
+  updateOnboarding: (payload: {
+    status: string;
+    snoozed_until?: string | null;
+    where_heard_about?: string;
+  }) => apiClient.post('/profile/onboarding', payload),
 };
+
+export type PaymentProvider = 'lemonsqueezy' | 'creem';
+
+/** Why the user cancelled, from the cancel dialog. */
+export interface CancelSubscriptionBody {
+  reason: string;
+  /** Trimmed, at most 2,000 characters; empty when none was written. */
+  note: string;
+  app_version?: string;
+}
 
 export const subscriptionApi = {
   getStatus: () =>
@@ -257,8 +319,9 @@ export const subscriptionApi = {
       trial_ends_at?: string;
       subscription_ends_at?: string;
       current_period_end?: string;
+      payment_provider?: PaymentProvider | '';
     }>('/subscription/status'),
-  getPlans: () =>
+  getPlans: (provider?: PaymentProvider) =>
     apiClient.get<{
       plans: {
         id: string;
@@ -269,13 +332,22 @@ export const subscriptionApi = {
         interval: string;
         interval_count: number;
       }[];
-    }>('/subscription/plans'),
-  createCheckout: (variantId: string) =>
-    apiClient.post<{ url: string }>('/subscription/checkout', {
+      provider?: PaymentProvider;
+      /** Only with DEV_TOOLS_ENABLED: providers the QA picker can switch between. */
+      available_providers?: PaymentProvider[];
+    }>(provider ? `/subscription/plans?provider=${provider}` : '/subscription/plans'),
+  createCheckout: (variantId: string, provider?: PaymentProvider) =>
+    apiClient.post<{
+      provider?: PaymentProvider;
+      url: string;
+    }>('/subscription/checkout', {
       variant_id: variantId,
+      ...(provider ? { provider } : {}),
     }),
   getCustomerPortal: () => apiClient.get<{ url: string }>('/subscription/portal'),
-  cancelSubscription: () => apiClient.post<{ message: string }>('/subscription/cancel'),
+  /** The body is optional: the server stores reason and note after a successful cancel. */
+  cancelSubscription: (body?: CancelSubscriptionBody) =>
+    apiClient.post<{ message: string }>('/subscription/cancel', body),
   resumeSubscription: () => apiClient.post<{ message: string }>('/subscription/resume'),
   updatePlan: (variantId: string) =>
     apiClient.post<{ message: string }>('/subscription/update', { variant_id: variantId }),
@@ -297,6 +369,7 @@ export const subscriptionApi = {
     apiClient.get<{
       subscription: {
         id: string;
+        provider?: PaymentProvider;
         status: string;
         variant_id: string;
         variant_name?: string;
@@ -378,6 +451,8 @@ export interface DatabaseState {
   snapshot_data_format_version?: number;
   snapshot_size_bytes?: number;
   snapshot_updated_at?: string;
+  /** Snapshot version of the latest restore or import (0 = none). */
+  out_of_band_version?: number;
 }
 
 export interface MutationLogEntry {
@@ -433,6 +508,21 @@ export interface SnapshotHistory {
   entries: SnapshotHistoryEntry[];
 }
 
+/**
+ * Snapshot uploads and downloads can be several megabytes on a slow link, so
+ * they get longer than the 30 s default (the server allows them 10 minutes).
+ * An upload's limit grows with its size, assuming at least 32 KB/s.
+ */
+export const SNAPSHOT_DOWNLOAD_TIMEOUT_MS = 5 * 60 * 1000;
+const SNAPSHOT_UPLOAD_MIN_TIMEOUT_MS = 60 * 1000;
+const SNAPSHOT_UPLOAD_MAX_TIMEOUT_MS = 10 * 60 * 1000;
+const SLOWEST_UPLOAD_BYTES_PER_SECOND = 32 * 1024;
+
+export function snapshotUploadTimeoutMs(bytes: number): number {
+  const needed = SNAPSHOT_UPLOAD_MIN_TIMEOUT_MS + (bytes / SLOWEST_UPLOAD_BYTES_PER_SECOND) * 1000;
+  return Math.min(SNAPSHOT_UPLOAD_MAX_TIMEOUT_MS, Math.round(needed));
+}
+
 export const blobApi = {
   /** Earlier copies of this workspace's snapshot kept by the server. */
   listHistory: (spaceId: string): Promise<SnapshotHistory> =>
@@ -444,7 +534,8 @@ export const blobApi = {
   downloadHistory: (spaceId: string, entryId: number) =>
     apiClient.downloadBinary(
       `/database/blob/history/${entryId}?space_id=${encodeURIComponent(spaceId)}`,
-      { 'X-Budgero-Protocol': String(SYNC_PROTOCOL_VERSION) }
+      { 'X-Budgero-Protocol': String(SYNC_PROTOCOL_VERSION) },
+      SNAPSHOT_DOWNLOAD_TIMEOUT_MS
     ),
 
   /** Make an earlier copy the workspace's snapshot again (every device reloads it). */
@@ -480,7 +571,8 @@ export const blobApi = {
     try {
       return await apiClient.downloadBinary(
         `/database/blob?space_id=${encodeURIComponent(spaceId)}`,
-        { 'X-Budgero-Protocol': String(SYNC_PROTOCOL_VERSION) }
+        { 'X-Budgero-Protocol': String(SYNC_PROTOCOL_VERSION) },
+        SNAPSHOT_DOWNLOAD_TIMEOUT_MS
       );
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) {
@@ -526,7 +618,8 @@ export const blobApi = {
     return apiClient.uploadBinary<{ version: number; hash: string }>(
       `/database/blob?space_id=${encodeURIComponent(spaceId)}`,
       data,
-      headers
+      headers,
+      snapshotUploadTimeoutMs(data.byteLength)
     );
   },
 };
@@ -541,6 +634,14 @@ export const spaceApi = {
     apiClient.put(`/budget-spaces/${spaceId}`, payload),
   listMembers: (spaceId: string) =>
     apiClient.get<BudgetSpaceMember[]>(`/budget-spaces/${spaceId}/members`),
+  listSettlementApprovals: (spaceId: string) =>
+    apiClient.get<SettlementApprovalDto[]>(`/budget-spaces/${spaceId}/settlement-approvals`),
+  approveSettlement: (spaceId: string, fingerprint: string) =>
+    apiClient.post<SettlementApprovalDto>(`/budget-spaces/${spaceId}/settlement-approvals`, {
+      fingerprint,
+    }),
+  revokeSettlementApproval: (spaceId: string, fingerprint: string) =>
+    apiClient.delete(`/budget-spaces/${spaceId}/settlement-approvals/${fingerprint}`),
   removeMember: (spaceId: string, memberId: string) =>
     apiClient.delete(`/budget-spaces/${spaceId}/members/${memberId}`),
   listInvites: (spaceId: string) =>
@@ -678,4 +779,35 @@ export const pushApi = {
 
   // Get encryption info for setting up external clients
   getEncryptionInfo: () => apiClient.get<PushEncryptionInfo>('/push/info'),
+};
+
+export type AccessKeyRights = 'read' | 'write';
+
+export interface AccessKey {
+  id: string;
+  name: string;
+  spaceId: string;
+  rights: AccessKeyRights;
+  allowDestructive: boolean;
+  createdAt: string;
+  lastUsedAt: string | null;
+  revokedAt: string | null;
+}
+
+export interface CreateAccessKeyRequest {
+  spaceId: string;
+  name: string;
+  rights: AccessKeyRights;
+  allowDestructive: boolean;
+}
+
+// Access keys for the CLI / MCP (one user, one space). Management routes only
+// work with a normal login, never with an access key.
+export const accessKeysApi = {
+  list: () => apiClient.get<{ accessKeys: AccessKey[] }>('/access-keys'),
+  create: (request: CreateAccessKeyRequest) =>
+    apiClient.post<{ key: string; accessKey: AccessKey }>('/access-keys', request),
+  revoke: (id: string) => apiClient.delete<void>(`/access-keys/${encodeURIComponent(id)}`),
+  createPairing: (request: { lookupId: string; ciphertext: string; accessKeyId: string }) =>
+    apiClient.post<{ expiresAt: string }>('/access-keys/pairings', request),
 };

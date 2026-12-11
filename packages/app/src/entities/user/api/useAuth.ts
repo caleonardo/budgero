@@ -7,7 +7,7 @@ import { MasterPasswordManager } from '@shared/lib/crypto';
 import { IS_SELF_HOSTABLE_BUILD } from '@shared/lib/env';
 import { getRuntime } from '@shared/runtime/global';
 import { getConnectivityService } from '@shared/runtime/connectivity-service';
-import type { OnboardingStatus, User } from '@shared/model/auth';
+import type { OnboardingStatus, User, UserPreferences } from '@shared/model/auth';
 import { useSelfHostAuth } from '@shared/model/useSelfHostAuth';
 import { wipeLocalBudgetCopies } from '@shared/lib/local-copies';
 
@@ -152,6 +152,22 @@ export type RecordBackupInput = {
   frequency_days?: number;
 };
 
+/** Waits before re-sending a backup record that never reached the server. */
+export const RECORD_BACKUP_RETRY_DELAYS_MS = [1500, 5000];
+
+/**
+ * A request that never got an answer (network error or timeout, status 0),
+ * as opposed to one the server refused.
+ */
+function neverReachedServer(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    (error as { name?: unknown }).name === 'ApiError' &&
+    (error as { status?: unknown }).status === 0
+  );
+}
+
 export function useRecordBackup() {
   const queryClient = useQueryClient();
   const apiClient = useApiClient();
@@ -159,6 +175,12 @@ export function useRecordBackup() {
     mutationFn: async (payload = {}) => {
       return apiClient.post('/profile/backup/record', payload);
     },
+    // iPhone Safari drops in-flight requests when a download starts, and the
+    // record is sent right after the backup download: try again shortly.
+    retry: (failures, error) =>
+      failures < RECORD_BACKUP_RETRY_DELAYS_MS.length && neverReachedServer(error),
+    retryDelay: (attempt) =>
+      RECORD_BACKUP_RETRY_DELAYS_MS[Math.min(attempt, RECORD_BACKUP_RETRY_DELAYS_MS.length - 1)]!,
     onSuccess: (data) => {
       const serverLastBackup = data?.last_user_db_backup;
       const serverFrequency = data?.backup_reminder_frequency_days;
@@ -276,6 +298,25 @@ export function useLogout() {
 }
 
 // Set analytics disabled hook
+/**
+ * Turns "new version" announcement emails on or off (SaaS). The server keeps
+ * it in the user preferences; the unsubscribe link in the email sets it too.
+ */
+export function useSetProductUpdateEmails() {
+  const queryClient = useQueryClient();
+  const apiClient = useApiClient();
+
+  return useMutation<UserPreferences, Error, { enabled: boolean }>({
+    mutationFn: ({ enabled }) =>
+      apiClient.put<UserPreferences>('/profile/preferences', { product_update_emails: enabled }),
+    onSuccess: (preferences) => {
+      queryClient.setQueryData<User | undefined>(['profile'], (prev) =>
+        prev ? { ...prev, preferences } : prev
+      );
+    },
+  });
+}
+
 export type SetAnalyticsDisabledInput = {
   disabled: boolean;
 };

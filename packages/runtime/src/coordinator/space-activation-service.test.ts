@@ -185,6 +185,77 @@ describe('SpaceActivationService', () => {
     );
   });
 
+  it('uses the server state requested ahead of activation instead of asking again', async () => {
+    const localStorageMock = createStorageMock();
+    vi.stubGlobal('localStorage', localStorageMock as unknown as Storage);
+    localStorageMock.setItem(`${BLOB_VERSION_STORAGE_PREFIX}s1`, '10');
+    localStorageMock.setItem(`${MUTATION_CURSOR_STORAGE_PREFIX}s1`, '100');
+
+    const db = createDb();
+    const context = createOnlineContext(db);
+    const downloadBlob = vi.fn(async () => null);
+    const createDatabase = vi.fn(async () => db);
+    const getDatabaseState = vi.fn(async () => ({ version: 15, mutation_version: 108 }));
+
+    const service = new SpaceActivationService({
+      keyVault: {
+        ensureSpaceKey: vi.fn(async () => crypto.getRandomValues(new Uint8Array(32))),
+        getSpacePassphrase: vi.fn(() => 'passphrase'),
+        setEncryptionKeyVersion: vi.fn(),
+      } as never,
+      contextFactory: { createOnlineContext: vi.fn(() => context) } as never,
+      listAvailableSpaces: () => [],
+      createDatabase,
+      downloadBlob,
+      getDatabaseState,
+      isE2E: false,
+      opfsSuffix: '_sas',
+    });
+
+    const serverState = service.fetchServerState('s1');
+    await expect(serverState).resolves.toEqual({
+      blobVersion: 15,
+      mutationVersion: 108,
+      outOfBandVersion: undefined,
+    });
+    expect(getDatabaseState).toHaveBeenCalledTimes(1);
+
+    await service.activateSpace({
+      spaceId: 's1',
+      generation: 1,
+      masterPassword: 'master',
+      signal: new AbortController().signal,
+      forceServerDownload: true,
+      serverState,
+      onRemoteMutation: vi.fn(async () => undefined),
+      onSyncConnectionChange: vi.fn(),
+    });
+
+    // Gap of 8 mutations: the local copy is opened and no second state call is made.
+    expect(getDatabaseState).toHaveBeenCalledTimes(1);
+    expect(downloadBlob).not.toHaveBeenCalled();
+    expect(createDatabase).toHaveBeenCalledWith(undefined, {
+      localPersistence: undefined,
+      path: 'space_s1_sas.db',
+    });
+  });
+
+  it('does not ask for the server state in E2E mode', async () => {
+    const getDatabaseState = vi.fn(async () => ({ version: 1 }));
+    const service = new SpaceActivationService({
+      keyVault: {} as never,
+      contextFactory: {} as never,
+      listAvailableSpaces: () => [],
+      createDatabase: vi.fn(),
+      downloadBlob: vi.fn(),
+      getDatabaseState,
+      isE2E: true,
+    });
+
+    await expect(service.fetchServerState('s1')).resolves.toBeUndefined();
+    expect(getDatabaseState).not.toHaveBeenCalled();
+  });
+
   it('forces full snapshot on legacy server when mutation cursor is missing', async () => {
     const localStorageMock = createStorageMock();
     vi.stubGlobal('localStorage', localStorageMock as unknown as Storage);
@@ -375,6 +446,95 @@ describe('SpaceActivationService', () => {
     expect(createDatabase).toHaveBeenCalledWith(undefined, {
       localPersistence: expect.any(Object),
       path: 'space_s1_sas.db',
+    });
+  });
+
+  describe('after a restore or import on another device', () => {
+    // Device B's local copy is at the same log position as the server (the
+    // restore keeps it), so the mutation gap reads 0.
+    async function activateWithServerState(outOfBandVersion: number) {
+      const localStorageMock = createStorageMock();
+      vi.stubGlobal('localStorage', localStorageMock as unknown as Storage);
+      localStorageMock.setItem(`${BLOB_VERSION_STORAGE_PREFIX}s1`, '10');
+      localStorageMock.setItem(`${MUTATION_CURSOR_STORAGE_PREFIX}s1`, '28650');
+
+      const { encrypted } = await compressAndEncryptDatabase(new Uint8Array([7]), 'passphrase');
+      const db = createDb();
+      const context = createOnlineContext(db);
+      const downloadBlob = vi.fn(async () => ({
+        data: encrypted,
+        headers: new Headers({ 'X-Database-Version': '12', 'X-Mutation-Version': '28650' }),
+      }));
+      const createDatabase = vi.fn(async () => db);
+
+      const service = new SpaceActivationService({
+        keyVault: {
+          ensureSpaceKey: vi.fn(async () => crypto.getRandomValues(new Uint8Array(32))),
+          getSpacePassphrase: vi.fn(() => 'passphrase'),
+          setEncryptionKeyVersion: vi.fn(),
+        } as never,
+        contextFactory: {
+          createOnlineContext: vi.fn(() => context),
+        } as never,
+        listAvailableSpaces: () => [
+          {
+            space_id: 's1',
+            display_name: 'One',
+            owner_user_id: 'u1',
+            role: 'owner',
+            invitation_status: 'accepted',
+            encrypted_space_key: 'k',
+            created_at: '2024-01-01',
+          },
+        ],
+        createDatabase,
+        downloadBlob,
+        hasLocalDatabase: vi.fn(async () => true),
+        getDatabaseState: vi.fn(async () => ({
+          version: 12,
+          mutation_version: 28650,
+          out_of_band_version: outOfBandVersion,
+        })),
+        cleanupDatabaseFile: vi.fn(async () => undefined),
+        isE2E: false,
+        opfsSuffix: '_sas',
+      });
+
+      await service.activateSpace({
+        spaceId: 's1',
+        generation: 1,
+        masterPassword: 'master',
+        signal: new AbortController().signal,
+        localPersistenceCipher: {
+          encrypt: vi.fn(async (d: Uint8Array) => d),
+          decrypt: vi.fn(async (d: Uint8Array) => ({ decrypted: d, wasEncrypted: true })),
+        },
+        forceServerDownload: true,
+        onRemoteMutation: vi.fn(async () => undefined),
+        onSyncConnectionChange: vi.fn(),
+      });
+      return { downloadBlob, createDatabase };
+    }
+
+    it('downloads the snapshot when the restore is newer than the local copy', async () => {
+      const { downloadBlob, createDatabase } = await activateWithServerState(11);
+
+      expect(downloadBlob).toHaveBeenCalledTimes(1);
+      expect(createDatabase).toHaveBeenCalledWith(expect.any(Uint8Array), {
+        forceServerData: true,
+        localPersistence: expect.any(Object),
+        path: 'space_s1_sas.db',
+      });
+    });
+
+    it('keeps the local copy when it already includes the restore', async () => {
+      const { downloadBlob, createDatabase } = await activateWithServerState(10);
+
+      expect(downloadBlob).not.toHaveBeenCalled();
+      expect(createDatabase).toHaveBeenCalledWith(undefined, {
+        localPersistence: expect.any(Object),
+        path: 'space_s1_sas.db',
+      });
     });
   });
 

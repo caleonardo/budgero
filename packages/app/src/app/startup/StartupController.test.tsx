@@ -11,10 +11,12 @@ import type {
 } from './hooks';
 import StartupController from './StartupController';
 
-const { mockSwitchWorkspaceAndSyncBudgetState, mockSetMasterPasswordStatus } = vi.hoisted(() => ({
-  mockSwitchWorkspaceAndSyncBudgetState: vi.fn(),
-  mockSetMasterPasswordStatus: vi.fn(),
-}));
+const { mockSwitchWorkspaceAndSyncBudgetState, mockSetMasterPasswordStatus, mockUpdateOnboarding } =
+  vi.hoisted(() => ({
+    mockUpdateOnboarding: vi.fn(),
+    mockSwitchWorkspaceAndSyncBudgetState: vi.fn(),
+    mockSetMasterPasswordStatus: vi.fn(),
+  }));
 
 let runtimeState = 'Ready';
 let runtimeInitialized = true;
@@ -77,7 +79,11 @@ vi.mock('@shared/api/api-client', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@shared/api/api-client')>();
   return {
     ...actual,
-    authApi: { ...actual.authApi, setMasterPasswordStatus: mockSetMasterPasswordStatus },
+    authApi: {
+      ...actual.authApi,
+      setMasterPasswordStatus: mockSetMasterPasswordStatus,
+      updateOnboarding: mockUpdateOnboarding,
+    },
   };
 });
 
@@ -234,13 +240,14 @@ function TestHarness({ path, queryClient }: { path: string; queryClient: QueryCl
   );
 }
 
-function renderController(initialPath = '/dashboard') {
+function renderController(initialPath = '/dashboard', seed?: (queryClient: QueryClient) => void) {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false },
       mutations: { retry: false },
     },
   });
+  seed?.(queryClient);
 
   return {
     queryClient,
@@ -301,6 +308,82 @@ describe('StartupController', () => {
       expect(mockSetMasterPasswordStatus).toHaveBeenCalledWith(true);
     });
     expect(mockSetMasterPasswordStatus).toHaveBeenCalledTimes(1);
+  });
+
+  it('marks onboarding completed on the server when a device past onboarding still has it pending', async () => {
+    mockUpdateOnboarding.mockResolvedValue({});
+    localStorage.setItem(
+      'budgero_onboarding_pending_v1:user-1',
+      JSON.stringify({ where_heard_about: 'reddit' })
+    );
+    authSnapshot = createAuthSnapshot({
+      user: {
+        id: 'user-1',
+        is_master_password_set: true,
+        onboarding_status: 'pending',
+      } as AuthStartupSnapshot['user'],
+    });
+    renderController();
+
+    await waitFor(() => {
+      expect(mockUpdateOnboarding).toHaveBeenCalledWith({
+        status: 'completed',
+        snoozed_until: null,
+        where_heard_about: 'reddit',
+      });
+    });
+    await waitFor(() =>
+      expect(localStorage.getItem('budgero_onboarding_pending_v1:user-1')).toBeNull()
+    );
+  });
+
+  it('does not mark onboarding completed while the onboarding flow is still open', async () => {
+    mockUpdateOnboarding.mockResolvedValue({});
+    const acknowledgeIntro = vi.fn();
+    introSnapshot = createIntroSnapshot({ status: 'intro_required', acknowledgeIntro });
+    authSnapshot = createAuthSnapshot({
+      user: {
+        id: 'user-1',
+        is_master_password_set: false,
+        onboarding_status: 'pending',
+      } as AuthStartupSnapshot['user'],
+    });
+    const view = renderController();
+    expect(await screen.findByTestId('intro-required-screen')).toBeInTheDocument();
+
+    // Setup records the master password as soon as it creates the workspace,
+    // so the profile turns "past onboarding" before setup has finished (the
+    // demo seed failed after this point on 2026-12-04, and the server still
+    // said "completed").
+    authSnapshot = createAuthSnapshot({
+      user: {
+        id: 'user-1',
+        is_master_password_set: true,
+        onboarding_status: 'pending',
+      } as AuthStartupSnapshot['user'],
+    });
+    introSnapshot = createIntroSnapshot({ status: 'ready', acknowledgeIntro });
+    view.rerender(<TestHarness path="/dashboard" queryClient={view.queryClient} />);
+    expect(await screen.findByTestId('intro-required-screen')).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(mockUpdateOnboarding).not.toHaveBeenCalled();
+
+    // Setup finished: the repair may run again (on later starts too).
+    fireEvent.click(screen.getByRole('button', { name: 'Complete onboarding' }));
+    await waitFor(() => expect(mockUpdateOnboarding).toHaveBeenCalledTimes(1));
+  });
+
+  it('leaves a completed onboarding status alone', async () => {
+    authSnapshot = createAuthSnapshot({
+      user: {
+        id: 'user-1',
+        is_master_password_set: true,
+        onboarding_status: 'completed',
+      } as AuthStartupSnapshot['user'],
+    });
+    renderController();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(mockUpdateOnboarding).not.toHaveBeenCalled();
   });
 
   it('leaves the master password flag alone when the server already has it', async () => {
@@ -395,6 +478,64 @@ describe('StartupController', () => {
     expect(await screen.findByTestId('app-route')).toBeInTheDocument();
     expect(screen.queryByTestId('workspace-required-screen')).not.toBeInTheDocument();
     expect(runtimeMock.init).not.toHaveBeenCalled();
+  });
+
+  it('hands the profile and space list it already loaded to the runtime', async () => {
+    runtimeState = 'Idle';
+    runtimeInitialized = false;
+    runtimeServicesReady = false;
+    const spaces = [{ space_id: 'space-a', invitation_status: 'accepted' }];
+
+    renderController('/dashboard', (queryClient) => {
+      queryClient.setQueryData(['profile'], { id: 'user-1', primary_space_id: 'space-a' });
+      queryClient.setQueryData(['budget-spaces'], spaces);
+    });
+
+    await waitFor(() => expect(runtimeMock.init).toHaveBeenCalled());
+    expect(runtimeMock.init).toHaveBeenCalledWith(
+      expect.objectContaining({
+        accountData: { profile: { primary_space_id: 'space-a' }, spaces },
+      })
+    );
+  });
+
+  it('lets the runtime load the account data itself when none is cached', async () => {
+    runtimeState = 'Idle';
+    runtimeInitialized = false;
+    runtimeServicesReady = false;
+
+    renderController('/dashboard');
+
+    await waitFor(() => expect(runtimeMock.init).toHaveBeenCalled());
+    expect(runtimeMock.init).toHaveBeenCalledWith(
+      expect.objectContaining({ accountData: undefined })
+    );
+  });
+
+  it('opens the workspace on a settings page loaded directly by someone with access', async () => {
+    // A fresh page load: nothing is open yet.
+    runtimeState = 'Idle';
+    runtimeInitialized = false;
+    runtimeServicesReady = false;
+    authSnapshot = createAuthSnapshot({
+      accessStatus: { isActive: true } as AuthStartupSnapshot['accessStatus'],
+    });
+
+    renderController('/settings/data');
+
+    await waitFor(() => expect(runtimeMock.init).toHaveBeenCalled());
+  });
+
+  it('shows a settings page, not the budget setup, when the open workspace has no budget', async () => {
+    authSnapshot = createAuthSnapshot({
+      accessStatus: { isActive: true } as AuthStartupSnapshot['accessStatus'],
+    });
+    budgetSnapshot = createBudgetSnapshot({ status: 'required' });
+
+    renderController('/settings/data');
+
+    expect(await screen.findByTestId('app-route')).toBeInTheDocument();
+    expect(screen.queryByTestId('budget-required-screen')).not.toBeInTheDocument();
   });
 
   it('allows /join through the startup guards so lapsed users can redeem invites', async () => {

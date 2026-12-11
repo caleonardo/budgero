@@ -272,7 +272,7 @@ func (r *EntitlementRepository) MarkUserSubscribedIfFirstTime(ctx context.Contex
 }
 
 // UpdateSubscription updates the subscription details for a user.
-func (r *EntitlementRepository) UpdateSubscription(ctx context.Context, userID string, update domain.SubscriptionUpdate) error {
+func (r *EntitlementRepository) UpdateSubscription(ctx context.Context, userID string, update *domain.SubscriptionUpdate) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.userRepo.mu.Lock()
@@ -289,6 +289,7 @@ func (r *EntitlementRepository) UpdateSubscription(ctx context.Context, userID s
 	u.SubscriptionEndsAt = update.SubscriptionEnds
 	u.CurrentPeriodEnd = update.CurrentPeriodEnd
 	u.TrialEndsAt = update.TrialEnds
+	u.PaymentProvider = update.PaymentProvider
 	return nil
 }
 
@@ -665,6 +666,9 @@ func (r *SpaceRepository) MarkBlobPublished(ctx context.Context, spaceID, origin
 		b.Origin = origin
 		b.PublishedAt = at
 		b.Published = true
+		if domain.IsOutOfBandOrigin(origin) && b.SyncVersion > b.OutOfBandVersion {
+			b.OutOfBandVersion = b.SyncVersion
+		}
 	}
 	return nil
 }
@@ -1280,7 +1284,18 @@ func (r *PushRepository) ListPendingItemsForSpace(ctx context.Context, userID, s
 	return result, nil
 }
 
-// UpdateItemStatus updates the status of a push queue item.
+// GetQueueItem returns one push queue item.
+func (r *PushRepository) GetQueueItem(ctx context.Context, itemID string) (*domain.PushQueueItem, error) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	if item, ok := r.queueItems[itemID]; ok {
+		copied := *item
+		return &copied, nil
+	}
+	return nil, domain.ErrPushQueueItemNotFound
+}
+
+// UpdateItemStatus updates a push queue item's status.
 func (r *PushRepository) UpdateItemStatus(ctx context.Context, itemID, userID, status string) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -1294,6 +1309,24 @@ func (r *PushRepository) UpdateItemStatus(ctx context.Context, itemID, userID, s
 		return nil
 	}
 	return nil
+}
+
+// Backlog returns the server-wide pending push queue.
+func (r *PushRepository) Backlog(ctx context.Context) (*domain.PushBacklog, error) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	backlog := &domain.PushBacklog{}
+	for _, item := range r.queueItems {
+		if item.Status != domain.PushStatusPending {
+			continue
+		}
+		backlog.Pending++
+		created := item.CreatedAt
+		if backlog.Oldest == nil || created.Before(*backlog.Oldest) {
+			backlog.Oldest = &created
+		}
+	}
+	return backlog, nil
 }
 
 // GetStats returns push queue statistics for a user.
@@ -1520,10 +1553,11 @@ func (r *AdminRepository) ListUsersWithSubscription(ctx context.Context) ([]repo
 	for _, u := range r.userRepo.users {
 		if u.SubscriptionID != nil && u.CustomerID != nil {
 			result = append(result, repository.UserWithSubscription{
-				ID:             u.ID,
-				Email:          u.Email,
-				SubscriptionID: *u.SubscriptionID,
-				CustomerID:     *u.CustomerID,
+				ID:              u.ID,
+				Email:           u.Email,
+				SubscriptionID:  *u.SubscriptionID,
+				CustomerID:      *u.CustomerID,
+				PaymentProvider: u.PaymentProvider,
 			})
 		}
 	}

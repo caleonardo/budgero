@@ -7,12 +7,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { asMilli } from '@budgero/core/browser';
 import { mutationFormatVersion } from '@budgero/runtime';
-import { executeMutationOp, prepareMutationArgs } from '@shared/mutations/op-code-registry';
+import { executeMutationOp, prepareMutationArgs } from '@budgero/ops';
 import { useUndoStore } from '@shared/mutations/UndoStore';
 import { createUndoHarness, resetUndoStore, type UndoHarness } from './harness';
 
 const holder = vi.hoisted(() => ({ runtime: undefined as unknown }));
 vi.mock('@shared/runtime/global', () => ({ getRuntime: () => holder.runtime }));
+vi.mock('@budgero/ops/runtime', () => ({ getRuntime: () => holder.runtime }));
 
 const DATE = '2026-03-10';
 
@@ -469,7 +470,7 @@ describe('split transfer lines carry the received amount', () => {
   });
 
   it('pushed split saves and adds never carry their own mirror amounts', async () => {
-    const { asPushedArgs } = await import('@shared/runtime/push-identity');
+    const { asPushedArgs } = await import('@budgero/ops');
     const raw = { InflowNative: 1, OutflowNative: 0, InflowConverted: 1, OutflowConverted: 0 };
     const pushed = asPushedArgs({
       transactionId: a.parent,

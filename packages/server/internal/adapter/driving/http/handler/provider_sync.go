@@ -1,6 +1,9 @@
 package handler
 
 import (
+	"errors"
+	"sync"
+
 	"context"
 	"fmt"
 	"strings"
@@ -24,7 +27,8 @@ type ClerkSyncResult struct {
 	Deleted  int `json:"deleted"`
 }
 
-// LemonSqueezySyncResult captures the outcome of syncing subscription state.
+// LemonSqueezySyncResult captures the outcome of syncing subscription state
+// (users of every provider, despite the name).
 type LemonSqueezySyncResult struct {
 	Checked int `json:"checked"`
 	Updated int `json:"updated"`
@@ -138,6 +142,9 @@ func (h *Handlers) syncLemonSqueezySubscriptions(ctx context.Context) (LemonSque
 	}
 
 	ls := h.subscriptionSvc.Client()
+	if !ls.Configured() {
+		return res, lemonsqueezy.ErrNotConfigured
+	}
 	users, err := h.services.Admin.ListUsersWithSubscription(ctx)
 	if err != nil {
 		return res, fmt.Errorf("failed to query users: %w", err)
@@ -145,6 +152,16 @@ func (h *Handlers) syncLemonSqueezySubscriptions(ctx context.Context) (LemonSque
 
 	for _, u := range users {
 		res.Checked++
+
+		if movedOffLemonSqueezy(u.PaymentProvider) {
+			if err := h.subscriptionSvc.SyncManagedUser(ctx, u.ID, u.PaymentProvider, u.SubscriptionID); err != nil {
+				log.Warn().Err(err).Str("user_id", u.ID).Str("provider", u.PaymentProvider).Msg("Subscription sync failed")
+				res.Failed++
+				continue
+			}
+			res.Updated++
+			continue
+		}
 
 		sd, err := ls.GetSubscription(u.SubscriptionID)
 		if err != nil {
@@ -172,6 +189,38 @@ func (h *Handlers) syncLemonSqueezySubscriptions(ctx context.Context) (LemonSque
 	return res, nil
 }
 
+// providerSyncState is what the status endpoint reports about the hourly
+// Clerk / Lemon Squeezy sync loop.
+type providerSyncState struct {
+	mu          sync.Mutex
+	started     time.Time
+	lastFinish  time.Time
+	lastOK      bool
+	lastSuccess time.Time
+}
+
+func (s *providerSyncState) start(at time.Time) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.started = at
+}
+
+func (s *providerSyncState) finish(at time.Time, ok bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.lastFinish = at
+	s.lastOK = ok
+	if ok {
+		s.lastSuccess = at
+	}
+}
+
+func (s *providerSyncState) snapshot() (started, lastFinish, lastSuccess time.Time, lastOK bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.started, s.lastFinish, s.lastSuccess, s.lastOK
+}
+
 // StartProviderSyncLoop starts a background reconciliation loop for external providers.
 // It is intended for SaaS deployments and keeps provider data fresh without blocking request paths.
 func (h *Handlers) StartProviderSyncLoop(ctx context.Context, interval time.Duration) {
@@ -183,6 +232,8 @@ func (h *Handlers) StartProviderSyncLoop(ctx context.Context, interval time.Dura
 	}
 
 	log.Info().Dur("interval", interval).Msg("Starting background provider sync loop")
+	h.providerSync.start(time.Now())
+	h.startBillingLedgerLoop(ctx, time.Minute, interval)
 
 	go func() {
 		ticker := time.NewTicker(interval)
@@ -211,9 +262,13 @@ func (h *Handlers) StartProviderSyncLoop(ctx context.Context, interval time.Dura
 				}
 
 				lsRes, lsErr := h.syncLemonSqueezySubscriptions(cycleCtx)
+				if errors.Is(lsErr, lemonsqueezy.ErrNotConfigured) {
+					log.Debug().Msg("Background LemonSqueezy sync skipped: not configured")
+					lsErr = nil
+				}
 				if lsErr != nil {
 					log.Warn().Err(lsErr).Msg("Background LemonSqueezy sync failed")
-				} else {
+				} else if h.subscriptionSvc.Client().Configured() {
 					log.Info().
 						Int("checked", lsRes.Checked).
 						Int("updated", lsRes.Updated).
@@ -222,6 +277,7 @@ func (h *Handlers) StartProviderSyncLoop(ctx context.Context, interval time.Dura
 				}
 
 				cancel()
+				h.providerSync.finish(time.Now(), clerkErr == nil && lsErr == nil)
 
 				log.Info().
 					Dur("duration", time.Since(cycleStart)).
@@ -238,4 +294,44 @@ func hasClerkManagedUser(users []repository.AdminUser) bool {
 		}
 	}
 	return false
+}
+
+// startBillingLedgerLoop pulls the providers' payment history into the
+// billing ledger shortly after start, then every interval.
+func (h *Handlers) startBillingLedgerLoop(ctx context.Context, firstDelay, interval time.Duration) {
+	if h.services == nil || h.services.Admin == nil {
+		return
+	}
+	go func() {
+		timer := time.NewTimer(firstDelay)
+		defer timer.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-timer.C:
+			}
+			runCtx, cancel := context.WithTimeout(ctx, 20*time.Minute)
+			res, err := h.services.Admin.SyncBillingLedger(runCtx)
+			cancel()
+			if err != nil {
+				log.Warn().Err(err).Msg("Billing ledger sync skipped")
+			} else {
+				ok := true
+				for _, p := range res.Providers {
+					if p.Error != "" {
+						ok = false
+						log.Warn().Str("provider", p.Provider).Str("error", p.Error).Msg("Billing ledger sync failed")
+						continue
+					}
+					log.Info().Str("provider", p.Provider).Int("payments", p.Payments).Int("subscriptions", p.Subscriptions).Msg("Billing ledger sync")
+				}
+				if ok {
+					now := time.Now()
+					h.ledgerLastSync.Store(&now)
+				}
+			}
+			timer.Reset(interval)
+		}
+	}()
 }

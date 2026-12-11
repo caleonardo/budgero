@@ -26,10 +26,9 @@ That last one matters more than it sounds: plenty of banks only offer statements
 
 No bank export, or keeping records by hand (cash, a crypto wallet, an old spreadsheet)? Start from the import template. It's also linked on the import dialog's upload screen.
 
-- [Spreadsheet template (.xlsx)](https://my.budgero.app/templates/budgero-import-template.xlsx) — a "How to use" tab, an empty "Transactions" tab and a filled-in "Example" tab. Open it in Excel, Google Sheets or Numbers, fill in the Transactions tab and download that tab as CSV.
 - [CSV template](https://my.budgero.app/templates/budgero-import-template.csv) — just the header row: `Date, Payee, Amount, Memo, Category, Account`.
 
-Date, Payee, Amount and Memo are mapped automatically when you import; pick Category and Account by hand in the mapping step. Use negative amounts for money going out. For crypto accounts, enter whole coins (for example `0.0035` BTC); Budgero stores them to 8 decimals. The template's instructions are in English.
+Date, Payee, Amount and Memo are mapped automatically when you import; pick Category and Account by hand in the mapping step. Use negative amounts for money going out. For crypto accounts, enter whole coins (for example `0.0035` BTC); Budgero stores them to 8 decimals.
 
 ## Mapping your file
 
@@ -52,7 +51,7 @@ If transactions or destination accounts change during review, check the refreshe
 
 ## Categorizing what arrives
 
-Imported transactions without a category land in **Uncategorized** — the system holding pen. Work the list down to zero soon after each import; an accurate budget with a fat Uncategorized balance is an oxymoron. If your bank's export includes a category column that roughly matches your structure, map it during import and you'll only need to fix the stragglers.
+Imported transactions without a category land in **Uncategorized** — the system holding pen. Work the list down to zero soon after each import; an accurate budget with a fat Uncategorized balance is an oxymoron. If your bank's export includes a category column that roughly matches your structure, map it during import and you'll only need to fix the stragglers. A row whose category is **Transfers** also lands in Uncategorized unless the import links it as a transfer: a transfer needs its other side, and a lone row in Transfers would quietly drop out of your spending.
 
 ## Exporting your data
 

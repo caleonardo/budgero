@@ -3,6 +3,8 @@ package repository
 import (
 	"context"
 	"time"
+
+	"budgero-server/internal/domain"
 )
 
 // AdminStats contains dashboard statistics.
@@ -15,6 +17,10 @@ type AdminStats struct {
 	FoundingMembers int64 `json:"foundingMembers"`
 	TotalRevenue    int   `json:"totalRevenue"`
 	MRR             int   `json:"mrr"`
+	// From the billing ledger (every provider); nil until it has data.
+	LedgerMRRCents      *float64              `json:"ledgerMrrCents,omitempty"`
+	ActiveSubscriptions *int64                `json:"activeSubscriptions,omitempty"`
+	RecentActivity      []domain.ActivityItem `json:"recentActivity"`
 }
 
 // SelfHostStats contains self-host deployment statistics.
@@ -41,6 +47,7 @@ type AdminUser struct {
 	SubscriptionID         *string    `json:"subscription_id,omitempty"`
 	CustomerID             *string    `json:"customer_id,omitempty"`
 	VariantID              *string    `json:"variant_id,omitempty"`
+	PaymentProvider        string     `json:"payment_provider,omitempty"`
 	SubscriptionEndsAt     *time.Time `json:"subscription_ends_at,omitempty"`
 	TrialEndsAt            *time.Time `json:"trial_ends_at,omitempty"`
 	CurrentPeriodEnd       *time.Time `json:"current_period_end,omitempty"`
@@ -191,6 +198,8 @@ type UserWithSubscription struct {
 	Email          string
 	SubscriptionID string
 	CustomerID     string
+	// PaymentProvider is users.payment_provider (domain.PaymentProvider*).
+	PaymentProvider string
 }
 
 // AdminRepository defines methods for admin-specific data access.

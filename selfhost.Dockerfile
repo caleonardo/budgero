@@ -15,6 +15,7 @@ RUN npm install -g pnpm@11.1.2
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/core/package.json packages/core/
 COPY packages/runtime/package.json packages/runtime/
+COPY packages/ops/package.json packages/ops/
 COPY packages/app/package.json packages/app/
 
 # Install dependencies with pnpm store cache
@@ -24,6 +25,7 @@ RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
 # Copy source
 COPY packages/core ./packages/core
 COPY packages/runtime ./packages/runtime
+COPY packages/ops ./packages/ops
 COPY packages/app ./packages/app
 
 # Build runtime package (required by app)
@@ -71,7 +73,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 
 
 ### Stage 3: Runtime
-FROM alpine:3.24 AS runtime
+FROM alpine:3.25 AS runtime
 
 # Apply the security updates currently available from Alpine.
 RUN apk upgrade --no-cache && apk add --no-cache ca-certificates tzdata

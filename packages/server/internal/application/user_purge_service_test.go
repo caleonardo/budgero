@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -81,6 +82,32 @@ func testUserPurge(t *testing.T, foreignKeys bool) {
 	exec(t, db, `INSERT INTO beta_invites (code, created_by, expires_at) VALUES ('made', ?, ?)`, gone, time.Now())
 	exec(t, db, `INSERT INTO beta_invites (code, created_by, used_by, expires_at) VALUES ('used', ?, ?, ?)`,
 		stays, gone, time.Now())
+	approveSettlement := func(spaceID, userID, fingerprintChar string) {
+		_, err := services.SettlementApproval.Approve(ctx, userID, spaceID, strings.Repeat(fingerprintChar, 64))
+		if err != nil {
+			t.Fatalf("approve settlement: %v", err)
+		}
+	}
+	approveSettlement(own, stays, "a")
+	approveSettlement(theirs, gone, "b")
+	approveSettlement(theirs, stays, "b")
+
+	newKey := func(userID, spaceID string) string {
+		_, key, err := services.AccessKey.Create(ctx, userID, spaceID, "cli", "write", false)
+		if err != nil {
+			t.Fatalf("create access key: %v", err)
+		}
+		return key.ID
+	}
+	goneKey := newKey(gone, theirs)
+	staysKeyOwn := newKey(stays, own)
+	newKey(stays, theirs)
+	if _, err := services.AccessKey.CreatePairing(ctx, gone, strings.Repeat("a", 64), "AAAA", goneKey); err != nil {
+		t.Fatalf("create pairing: %v", err)
+	}
+	if _, err := services.AccessKey.CreatePairing(ctx, stays, strings.Repeat("b", 64), "AAAA", staysKeyOwn); err != nil {
+		t.Fatalf("create pairing: %v", err)
+	}
 
 	report, err := services.UserPurge.Purge(ctx, gone)
 	if err != nil {
@@ -119,6 +146,13 @@ func testUserPurge(t *testing.T, foreignKeys bool) {
 		{"other user", `SELECT COUNT(*) FROM users WHERE id = ?`, []any{stays}, 1},
 		{"other user's space", `SELECT COUNT(*) FROM budget_spaces WHERE space_id = ?`, []any{theirs}, 1},
 		{"dangling primary space", `SELECT COUNT(*) FROM users WHERE primary_space_id = ?`, []any{own}, 0},
+		{"settlement approvals of the user", `SELECT COUNT(*) FROM settlement_approvals WHERE user_id = ?`, []any{gone}, 0},
+		{"settlement approvals in the owned space", `SELECT COUNT(*) FROM settlement_approvals WHERE space_id = ?`, []any{own}, 0},
+		{"other user's settlement approvals", `SELECT COUNT(*) FROM settlement_approvals WHERE space_id = ?`, []any{theirs}, 1},
+		{"access keys of the user", `SELECT COUNT(*) FROM access_keys WHERE user_id = ?`, []any{gone}, 0},
+		{"access keys for the owned space", `SELECT COUNT(*) FROM access_keys WHERE space_id = ?`, []any{own}, 0},
+		{"other user's access key elsewhere", `SELECT COUNT(*) FROM access_keys WHERE space_id = ?`, []any{theirs}, 1},
+		{"access key pairings", `SELECT COUNT(*) FROM access_key_pairings`, nil, 0},
 	}
 	for _, c := range checks {
 		if got := count(t, db, c.query, c.args...); got != c.want {

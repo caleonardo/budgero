@@ -1,5 +1,5 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { getInvalidatesForOp } from '@shared/mutations/op-code-registry';
+import { getInvalidatesForOp } from '@budgero/ops';
 
 /**
  * Placeholder space-key segment used in query keys while the active space id is
@@ -15,27 +15,6 @@ const PENDING_SPACE_KEY = 'pending-space';
  */
 export function resolveSpaceKey(spaceId: string | null | undefined): string {
   return spaceId ?? PENDING_SPACE_KEY;
-}
-
-/**
- * Build an `invalidateKey` helper bound to a QueryClient and (optionally) the
- * active space id.
- *
- * Calling the returned function invalidates the query identified by `parts`,
- * and—when a `spaceId` is present—also invalidates the space-scoped variant of
- * that key (`[head, spaceId, ...rest]`). This mirrors the space-scoping scheme
- * used by query keys throughout the entity layer.
- *
- * Note: TanStack Query matches query keys by prefix (partial match) by default,
- * so callers do not need to pass `exact: false`.
- */
-export function makeInvalidateKey(qc: QueryClient, spaceId: string | null | undefined) {
-  return (...parts: (string | number)[]) => {
-    void qc.invalidateQueries({ queryKey: parts });
-    if (spaceId) {
-      void qc.invalidateQueries({ queryKey: [parts[0], spaceId, ...parts.slice(1)] });
-    }
-  };
 }
 
 /**

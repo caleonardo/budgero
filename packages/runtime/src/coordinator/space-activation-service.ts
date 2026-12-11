@@ -23,9 +23,12 @@ interface ActivateSpaceParams {
   generation: number;
   masterPassword: string;
   signal: AbortSignal;
-  localPersistenceCipher: LocalPersistenceCipher;
+  /** Undefined when the space key is external: the local DB is not encrypted at rest. */
+  localPersistenceCipher?: LocalPersistenceCipher;
   skipServerDownload?: boolean;
   forceServerDownload?: boolean;
+  /** The server state for this space, requested ahead of the activation. */
+  serverState?: Promise<ServerSyncState | undefined>;
   onRemoteMutation(
     op: string,
     args: Record<string, unknown>,
@@ -54,6 +57,8 @@ interface SpaceActivationServiceDeps {
   getDatabaseState?(spaceId: string): Promise<{
     version: number;
     mutation_version?: number;
+    /** Blob version of the latest restore or import (content not in the log). */
+    out_of_band_version?: number;
     hash?: string;
     space_id?: string;
   } | null>;
@@ -62,6 +67,12 @@ interface SpaceActivationServiceDeps {
   opfsSuffix?: string;
   log?: RuntimeLogFn;
   onActivated?(outcome: SpaceActivationOutcome): void;
+}
+
+interface ServerSyncState {
+  blobVersion?: number;
+  mutationVersion?: number;
+  outOfBandVersion?: number;
 }
 
 // Replaying ops through catch-up is cheap (they're local SQL statements);
@@ -157,10 +168,16 @@ export class SpaceActivationService {
     let initialBlobVersion: number | undefined;
 
     if (shouldCheckServer) {
-      const serverState = await this.tryGetServerState(params.spaceId);
+      const serverState = await (params.serverState ?? this.fetchServerState(params.spaceId));
       checkAbort(params.signal);
       const serverBlobVersion = serverState?.blobVersion;
       const serverMutationVersion = serverState?.mutationVersion;
+      // A restore or import on another device replaced the snapshot without
+      // moving the log position: the mutation gap reads 0, yet the local copy
+      // predates the restore and no catch-up will ever deliver it.
+      const missedOutOfBandSnapshot =
+        typeof serverState?.outOfBandVersion === 'number' &&
+        serverState.outOfBandVersion > (localBlobVersion ?? 0);
 
       const hasAuthoritativeMutationVersion =
         typeof serverMutationVersion === 'number' &&
@@ -190,6 +207,7 @@ export class SpaceActivationService {
         serverBlobVersion - localBlobVersion <= MAX_MUTATION_GAP_FOR_LOCAL_REPLAY;
       const shouldUseServerCatchUpFromLocalSnapshot =
         hasLocalSnapshotForPath &&
+        !missedOutOfBandSnapshot &&
         (shouldUseAuthoritativeMutationCatchUp || shouldUseLegacyBlobFallback);
 
       if (shouldUseServerCatchUpFromLocalSnapshot) {
@@ -218,6 +236,17 @@ export class SpaceActivationService {
             originalError: error,
           });
         }
+      } else if (hasLocalSnapshotForPath && missedOutOfBandSnapshot) {
+        this.log(
+          'info',
+          'Local startup catch-up disabled because the server snapshot was restored or imported since; forcing snapshot download',
+          {
+            spaceId: params.spaceId,
+            localBlobVersion,
+            serverBlobVersion,
+            serverOutOfBandVersion: serverState?.outOfBandVersion,
+          }
+        );
       } else if (!hasLocalMutationCursor) {
         this.log(
           'info',
@@ -394,7 +423,7 @@ export class SpaceActivationService {
   }
 
   private async createLocalDatabase(
-    localPersistenceCipher: LocalPersistenceCipher,
+    localPersistenceCipher: LocalPersistenceCipher | undefined,
     dbPath: string,
     options: { resetOnDecryptError?: boolean; resetOnCreateError?: boolean; spaceId?: string } = {}
   ): Promise<WebDatabaseInstance> {
@@ -473,10 +502,13 @@ export class SpaceActivationService {
     }
   }
 
-  private async tryGetServerState(
-    spaceId: string
-  ): Promise<{ blobVersion?: number; mutationVersion?: number } | undefined> {
-    if (!this.deps.getDatabaseState) return undefined;
+  /**
+   * The server's sync position for a space, or undefined when it cannot be
+   * read. Never rejects, so it can be requested before the activation that
+   * uses it (`ActivateSpaceParams.serverState`).
+   */
+  async fetchServerState(spaceId: string): Promise<ServerSyncState | undefined> {
+    if (this.deps.isE2E || !this.deps.getDatabaseState) return undefined;
     try {
       const state = await this.deps.getDatabaseState(spaceId);
       if (!state) return undefined;
@@ -492,10 +524,17 @@ export class SpaceActivationService {
           ? state.mutation_version
           : undefined;
 
+      const outOfBandVersion =
+        typeof state.out_of_band_version === 'number' &&
+        Number.isFinite(state.out_of_band_version) &&
+        state.out_of_band_version > 0
+          ? state.out_of_band_version
+          : undefined;
+
       if (blobVersion === undefined && mutationVersion === undefined) {
         return undefined;
       }
-      return { blobVersion, mutationVersion };
+      return { blobVersion, mutationVersion, outOfBandVersion };
     } catch (error) {
       this.log('debug', 'Failed to fetch lightweight server sync state', {
         spaceId,

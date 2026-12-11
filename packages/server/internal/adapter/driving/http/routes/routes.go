@@ -28,6 +28,8 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 	api.GET("/health", h.HealthCheck)
 	api.HEAD("/health", h.HealthCheck)
 	api.GET("/version/latest", h.GetLatestVersion)
+	// Operational numbers for the uptime monitor; own token (STATUS_API_TOKEN).
+	api.GET("/internal/status", h.GetInternalStatus)
 
 	// Currency proxy/cache is public to support unauthenticated exchange-rate fetches from clients
 	api.GET("/exchange-rates", h.GetExchangeRates)
@@ -41,10 +43,15 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 	// Webhook route (public, verified by signature)
 	if !opts.SelfHost {
 		api.POST("/webhooks/lemonsqueezy", h.HandleLemonSqueezyWebhook)
+		api.POST("/webhooks/creem", h.HandleCreemWebhook)
 		// One-tap answer links from the day-2 / trial-ending emails (token in
 		// the path is the credential; GET never writes).
 		api.GET("/email/answer/:token", h.GetEmailAnswer)
 		api.POST("/email/answer/:token", h.PostEmailAnswer)
+		// One-click unsubscribe from product update emails (RFC 8058: mail
+		// apps POST to it from the List-Unsubscribe header; GET never writes).
+		api.GET("/email/unsubscribe/:token", h.GetEmailUnsubscribe)
+		api.POST("/email/unsubscribe/:token", h.PostEmailUnsubscribe)
 	} else {
 		log.Info().Msg("Self-host mode: skipping LemonSqueezy webhook route")
 	}
@@ -58,9 +65,20 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 	api.GET("/bank-relay/:ticket", h.BankRelay)
 	api.GET("/bank-relay/:ticket/", h.BankRelay)
 
+	// Every authenticated group accepts a login token or an access key
+	// (Bearer bgk_…). keyPolicy keeps key requests in their own space and
+	// limits what they may change (see accessKeyWriteRoutes); it runs before
+	// the workspace checks because it fills in ?space_id= for keys.
+	auth := middleware.AuthMiddleware(opts.Config, services.Credential, h.AccessKeyAuth())
+	keyPolicy := middleware.AccessKeyPolicy(accessKeyWriteRoutes...)
+	refuseKeys := middleware.RefuseAccessKeys()
+
+	// Pairing bundles for the CLI: public, single use, rate limited per IP.
+	api.GET("/access-keys/pairings/:lookupId", h.GetAccessKeyPairing)
+
 	// Auth-only routes (JWT required, no subscription check)
 	authOnly := api.Group("")
-	authOnly.Use(middleware.JWTMiddleware(opts.Config, services.Credential))
+	authOnly.Use(auth, keyPolicy)
 	authOnly.Use(middleware.BlockedUserMiddleware(services.User))
 
 	// User profile and subscription management (accessible without active subscription)
@@ -106,24 +124,34 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 	// Budget spaces list (auth only - needed for data export)
 	authOnly.GET("/budget-spaces", h.GetBudgetSpaces)
 
+	// Access keys for headless clients (CLI, MCP). Managed with a login only;
+	// a key can only look at itself.
+	authOnly.POST("/access-keys", h.CreateAccessKey, refuseKeys)
+	authOnly.GET("/access-keys", h.ListAccessKeys, refuseKeys)
+	authOnly.GET("/access-keys/self", h.GetAccessKeySelf)
+	authOnly.DELETE("/access-keys/:id", h.RevokeAccessKey, refuseKeys)
+	authOnly.POST("/access-keys/pairings", h.CreateAccessKeyPairing, refuseKeys)
+
 	// Workspace blob export recovery route. Locked owners may still download
 	// their encrypted workspace blob so they can export/recover their data.
 	workspaceExport := api.Group("")
-	workspaceExport.Use(middleware.JWTMiddleware(opts.Config, services.Credential))
+	workspaceExport.Use(auth, keyPolicy)
 	workspaceExport.Use(middleware.BlockedUserMiddleware(services.User))
 	if !opts.SelfHost {
 		workspaceExport.Use(middleware.RequireWorkspaceBlobExportAccess(services.User, services.Space))
 	} else {
 		log.Info().Msg("Self-host mode: skipping RequireWorkspaceBlobExportAccess middleware")
 	}
-	workspaceExport.GET("/database/blob", h.GetDatabaseBlob) // Download encrypted database blob
+	// Snapshots can take longer than the server's 15 s timeouts on slow links.
+	longTransfer := middleware.LongTransfer(middleware.SnapshotTransferTimeout)
+	workspaceExport.GET("/database/blob", h.GetDatabaseBlob, longTransfer) // Download encrypted database blob
 	// Server-side snapshot history: list and download kept snapshots.
 	workspaceExport.GET("/database/blob/history", h.GetSnapshotHistory)
-	workspaceExport.GET("/database/blob/history/:id", h.GetSnapshotHistoryEntry)
+	workspaceExport.GET("/database/blob/history/:id", h.GetSnapshotHistoryEntry, longTransfer)
 
 	// Workspace write routes (allow collaboration-only users to sync/edit shared data)
 	workspaceWrite := api.Group("")
-	workspaceWrite.Use(middleware.JWTMiddleware(opts.Config, services.Credential))
+	workspaceWrite.Use(auth, keyPolicy)
 	workspaceWrite.Use(middleware.BlockedUserMiddleware(services.User))
 	if !opts.SelfHost {
 		workspaceWrite.Use(middleware.RequireWorkspaceWriteAccess(services.User, services.Space))
@@ -134,13 +162,12 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 	workspaceWrite.POST("/profile/master-password/reset", h.ResetMasterPassword)
 	workspaceWrite.PUT("/profile/backup-settings", h.UpdateBackupSettings)
 	workspaceWrite.POST("/profile/backup/record", h.RecordDatabaseBackup)
-	workspaceWrite.POST("/database/blob", h.PostDatabaseBlob) // Upload encrypted database blob
-	workspaceWrite.POST("/database/upload", h.UploadDatabase) // Legacy upload route
+	workspaceWrite.POST("/database/blob", h.PostDatabaseBlob, longTransfer) // Upload encrypted database blob
 	workspaceWrite.POST("/database/blob/history/:id/restore", h.RestoreSnapshotHistoryEntry)
 
 	// Protected routes (require JWT auth AND active subscription)
 	protected := api.Group("")
-	protected.Use(middleware.JWTMiddleware(opts.Config, services.Credential))
+	protected.Use(auth, keyPolicy)
 	protected.Use(middleware.BlockedUserMiddleware(services.User))
 	if !opts.SelfHost {
 		protected.Use(middleware.RequireActiveSubscription(services.User, services.Space))
@@ -161,16 +188,18 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 	protected.PUT("/budget-spaces/:spaceID/invites/:inviteID/bundle", h.AttachInviteBundle)
 	protected.PUT("/budget-spaces/:spaceID/members/me/encrypted-key", h.UpdateMyEncryptedSpaceKey)
 	protected.PUT("/budget-spaces/members/me/encrypted-keys", h.UpdateMyEncryptedSpaceKeys)
+	// Household settlement consent: each member approves terms for themselves only.
+	protected.GET("/budget-spaces/:spaceID/settlement-approvals", h.ListSettlementApprovals)
+	protected.POST("/budget-spaces/:spaceID/settlement-approvals", h.ApproveSettlement)
+	protected.DELETE("/budget-spaces/:spaceID/settlement-approvals/:fingerprint", h.RevokeSettlementApproval)
 	// NOTE: encryption-key-version is now handled via WebSocket for proper sender exclusion
 
 	// Bank sync relay tickets (a paid feature, like the rest of sync)
 	protected.POST("/bank-relay/ticket", h.IssueBankRelayTicket)
 
-	// Legacy routes for backward compatibility (can be removed later)
-	protected.GET("/database/hash", h.GetDatabaseHash)
+	// Sync state and change log (used by every client)
 	protected.GET("/database/state", h.GetDatabaseState)
 	protected.GET("/sync/mutations", h.GetMutationLog)
-	protected.GET("/database/download", h.DownloadDatabase)
 
 	// Offline entitlement issuing: allow any authenticated user; handler enforces eligibility
 	authOnly.POST("/offline/entitlement", h.IssueOfflineEntitlement)
@@ -196,7 +225,7 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 
 	// Admin routes (require JWT auth AND admin role)
 	admin := api.Group("/admin")
-	admin.Use(middleware.JWTMiddleware(opts.Config, services.Credential))
+	admin.Use(auth, refuseKeys)
 	admin.Use(middleware.BlockedUserMiddleware(services.User))
 	admin.Use(middleware.AdminMiddleware(opts.Config, services.User, services.Credential))
 
@@ -238,6 +267,8 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 	if !opts.SelfHost {
 		admin.GET("/stickiness", h.GetAdminStickinessAnalytics)
 		admin.GET("/signups", h.GetAdminSignups)
+		admin.GET("/revenue", h.GetAdminRevenue)
+		admin.POST("/revenue/sync", h.SyncAdminRevenue)
 	}
 
 	// Weekly active self-host installs from the update check (cloud only —
@@ -250,6 +281,11 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 	if !opts.SelfHost {
 		admin.GET("/broadcast/feedback", h.GetFeedbackBroadcastStatus)
 		admin.POST("/broadcast/feedback", h.SendFeedbackBroadcast)
+		// New version announcement (content from the embedded changelog).
+		admin.GET("/broadcast/release", h.GetReleaseBroadcastStatus)
+		admin.GET("/broadcast/release/preview", h.GetReleaseBroadcastPreview)
+		admin.POST("/broadcast/release/test", h.SendReleaseBroadcastTest)
+		admin.POST("/broadcast/release", h.SendReleaseBroadcast)
 	}
 
 	// Database explorer
@@ -272,4 +308,15 @@ func SetupRoutes(e *echo.Echo, h *handler.Handlers, services *application.Servic
 		selfHostAdmin.DELETE("/users/:id", h.DeleteSelfHostUser)
 		selfHostAdmin.GET("/database/download", h.DownloadSelfHostDatabase)
 	}
+}
+
+// accessKeyWriteRoutes are the only state-changing routes a write access key
+// may call (read keys may call none): push queue acks, which is what a
+// headless client needs (it sends changes as WebSocket mutations and never
+// uploads a snapshot, so a key cannot replace the space's whole snapshot).
+// Everything else that changes state is account-level (profile, subscription,
+// credentials, space and member administration, snapshot upload and restore)
+// and needs a normal login.
+var accessKeyWriteRoutes = []string{
+	"PUT /api/v1/push/queue/:id",
 }

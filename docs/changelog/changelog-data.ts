@@ -21,11 +21,434 @@ export type ChangelogEntry = {
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    version: 'v1.26.1',
+    date: 'December 10, 2026',
+    summary:
+      'PDF imports work again, the browser runs only Budgero\'s own code, and self-hosted servers load nothing from other sites.',
+    isLatest: true,
+    items: [
+      {
+        type: 'fixed',
+        title: 'PDF imports',
+        description:
+          'Importing a PDF bank statement showed its rows but then imported none, unless you clicked the header row first. The rows now import right away.',
+      },
+      {
+        type: 'fixed',
+        title: 'Changing the total of a split',
+        description:
+          'After you changed the total of a split transaction, the split window still showed the old total and the next edit could not be saved. It now shows the new total.',
+      },
+      {
+        type: 'fixed',
+        title: 'Split transfers in reports',
+        description:
+          'A split line that moves money to another budget account no longer counts as uncategorized spending, and the transactions behind a report cell now add up to the cell.',
+      },
+      {
+        type: 'improved',
+        title: 'Stronger browser security',
+        description:
+          'Your budget is only ever decrypted in your browser, so Budgero now tells the browser to run only Budgero\'s own code: no inline scripts, no code from other sites, and AI chat replies no longer load images. Self-hosted servers load nothing from other sites at all.',
+      },
+      {
+        type: 'improved',
+        title: 'Local AI servers on another machine (self-host)',
+        description:
+          'The browser now only connects to https addresses and to localhost. If your AI server runs on another machine over plain http (for example http://192.168.1.50:11434), add it with CSP_CONNECT_SRC. Settings, AI tells you when an address is blocked. See the self-hosting guide.',
+      },
+      {
+        type: 'improved',
+        title: 'Budget table on computers',
+        description:
+          'On a computer the budget always uses the table view. Phones keep the choice between cards, compact cards and the table.',
+      },
+      {
+        type: 'new',
+        title: 'Feedback and sponsoring on self-host',
+        description:
+          'Self-hosted Budgero now shows the Feedback button in the header, and you can support Budgero through GitHub Sponsors from the sidebar or Settings, About.',
+      },
+      {
+        type: 'improved',
+        title: 'Import template',
+        description:
+          'The import screen offers the CSV template only. The spreadsheet template is gone because spreadsheet files cannot be imported.',
+      },
+      {
+        type: 'new',
+        title: 'Signed releases',
+        description:
+          'Release images and files are now signed and come with a list of every dependency they contain. The README explains how to check a download.',
+      },
+    ],
+  },
+  {
+    version: 'v1.25.3',
+    date: 'December 9, 2026',
+    summary: 'Fixes card payments that banks refused when subscribing.',
+    items: [
+      {
+        type: 'fixed',
+        title: 'Subscribing with a card',
+        description:
+          'Some banks refused the payment or the 3-D Secure confirmation when you subscribed. The checkout now opens as a full page, which banks accept, and brings you back to Budgero after payment.',
+      },
+    ],
+  },
+  {
+    version: 'v1.25.2',
+    date: 'December 8, 2026',
+    summary: 'Search transactions and find duplicates from the command line and from AI assistants.',
+    items: [
+      {
+        type: 'improved',
+        title: 'Search and filters for transactions',
+        description:
+          'The budgero command line tool and MCP server can search transactions by text (payee, memo, split lines and the bank reference of imported or synced transactions), filter by amount and by status (uncleared, cleared, reconciled).',
+      },
+      {
+        type: 'new',
+        title: 'Find possible duplicates',
+        description:
+          'budgero tx duplicates, and the find_duplicates tool for AI assistants, list transactions in the same account with the same amount a few days apart. Transfers are never counted as duplicates.',
+      },
+      {
+        type: 'improved',
+        title: 'Always the newest version',
+        description:
+          'The guide and the Connect a device dialog now use npx budgero@latest, so your terminal and AI assistants pick up new versions.',
+      },
+    ],
+  },
+  {
+    version: 'v1.25.1',
+    date: 'December 8, 2026',
+    summary: 'The budgero command line tool and MCP server now work on Windows.',
+    items: [
+      {
+        type: 'fixed',
+        title: 'Command line tool on Windows',
+        description:
+          'On Windows, npx budgero stopped right after start with "cannot write … EPERM". It now runs on Windows like on macOS and Linux. In PowerShell, type npx.cmd if PowerShell says that running scripts is disabled.',
+      },
+    ],
+  },
+  {
+    version: 'v1.25.0',
+    date: 'December 8, 2026',
+    summary:
+      'Use your budget from the terminal and from AI assistants with the new budgero command line tool and MCP server, plus Ready to Assign that matches YNAB month for month.',
+    items: [
+      {
+        type: 'new',
+        title: 'Command line tool and MCP server',
+        description:
+          'Run npx budgero to read and change your budget from a terminal, or connect an AI assistant that supports MCP (Claude Desktop, Claude Code, Codex, Cursor, VS Code, Gemini CLI and others). It runs on your own computer, so your budget stays end-to-end encrypted. See the CLI and MCP guide.',
+      },
+      {
+        type: 'new',
+        title: 'Access keys',
+        description:
+          'Settings → Access keys connects a device with a one-time code. Choose read only or read and write, allow deletes only if you want to, and revoke a key to disconnect the device at once. One connection covers every budget in the workspace.',
+      },
+      {
+        type: 'fixed',
+        title: 'Monthly Ready to Assign matches YNAB',
+        description:
+          'In Monthly mode, money assigned to a later month is now held back from earlier months, never below zero, exactly as YNAB does. If you assigned ahead, earlier months may show a lower Ready to Assign than before. Your data did not change.',
+      },
+      {
+        type: 'fixed',
+        title: 'YNAB import checks',
+        description:
+          'Importing from YNAB now checks every month against the Ready to Assign YNAB shows, and budgets whose categories YNAB lists only per month import cleanly instead of showing differences in every month.',
+      },
+      {
+        type: 'fixed',
+        title: 'Amount keypad on phones',
+        description:
+          'On a phone, Add Transaction no longer opens the amount keypad on its own and blocks the other fields.',
+      },
+      {
+        type: 'improved',
+        title: 'Self-hosted headless client can write',
+        description:
+          'The headless client for self-hosted Budgero can now add and change transactions and assignments over its local REST API, and applies Push API items without a browser open.',
+      },
+      {
+        type: 'improved',
+        title: 'Your reason for cancelling is kept',
+        description:
+          'If you cancel your subscription, the reason and the note you write are now saved, so we can learn from them.',
+      },
+    ],
+    acknowledgements: [
+      {
+        githubUsername: 'f-liva',
+        pullRequest: 187,
+        contribution: 'Headless client writes and Push API drain, offline queue durability',
+      },
+      {
+        githubUsername: 'bockwursthans',
+        pullRequest: 183,
+        contribution: 'Amount keypad fix on phones',
+      },
+    ],
+  },
+  {
+    version: 'v1.24.3',
+    date: 'December 5, 2026',
+    summary: 'Budgero opens your budget faster, and switching workspaces no longer pauses.',
+    items: [
+      {
+        type: 'improved',
+        title: 'Faster start',
+        description:
+          'Opening your budget asked the server for the same things several times, then waited half a second it did not need. It now asks once. Everyone saves that half second; far from our servers, for example in the US, the start is up to a second faster.',
+      },
+      {
+        type: 'improved',
+        title: 'Faster workspace switch',
+        description: 'Switching to another workspace no longer pauses for half a second.',
+      },
+      {
+        type: 'improved',
+        title: 'Quieter background tabs',
+        description:
+          'A Budgero tab left in the background no longer checks the server every ten seconds while it is connected.',
+      },
+      {
+        type: 'fixed',
+        title: 'New workspace after deleting your last one',
+        description:
+          'If you deleted your last workspace and created a new one, Budgero stayed on a loading screen until you reloaded. The new workspace now opens right away.',
+      },
+    ],
+  },
+  {
+    version: 'v1.24.2',
+    date: 'December 5, 2026',
+    summary:
+      'Fixes reminders on Android, a silent failure when browser storage is full, empty reports after start-up, batch edits and restoring the wrong file.',
+    items: [
+      {
+        type: 'fixed',
+        title: 'Reminders on Android',
+        description:
+          'Recurring transaction reminders did not appear in Chrome on Android. They now show up like on desktop.',
+      },
+      {
+        type: 'fixed',
+        title: 'Browser storage full',
+        description:
+          'When the browser had no space left, changes were not saved and nothing told you. Budgero now explains what happened and what to do, and asks the browser to keep its data.',
+      },
+      {
+        type: 'fixed',
+        title: 'Empty reports and settings after start-up',
+        description:
+          'Reports and the AI and chat settings could stay empty after opening the app or restoring a backup. They now load as soon as your budget is unlocked.',
+      },
+      {
+        type: 'fixed',
+        title: 'Batch edits with a deleted transaction',
+        description:
+          'Changing several transactions at once failed if one of them had been deleted on another device. The rest are now updated, and Budgero tells you how many were skipped.',
+      },
+      {
+        type: 'fixed',
+        title: 'Restoring the wrong file',
+        description:
+          'Choosing a file that is not a Budgero backup now says so plainly, and your budget stays as it was.',
+      },
+    ],
+  },
+  {
+    version: 'v1.24.1',
+    date: 'December 5, 2026',
+    summary: 'Updates to cloud admin ui.',
+    items: [
+      {
+        type: 'improved',
+        title: 'Cloud admin',
+        description: 'Updates to cloud admin ui.',
+      },
+    ],
+  },
+  {
+    version: 'v1.24.0',
+    date: 'December 4, 2026',
+    summary:
+      'New subscriptions now go through Creem, with checkout inside the app in your language and a new thank-you page.',
+    items: [
+      {
+        type: 'new',
+        title: 'Subscribe without leaving the app',
+        description:
+          'New subscriptions are handled by Creem, our new payment provider. The checkout opens on top of Settings → Subscription, in the language you chose in Budgero. Prices stay the same: $4 a month or $35 a year.',
+      },
+      {
+        type: 'new',
+        title: 'Thank-you page after you subscribe',
+        description:
+          'After you pay, Budgero shows a thank-you page while your subscription activates, with links to your budget, your billing settings and ways to share feedback.',
+      },
+      {
+        type: 'improved',
+        title: 'Existing subscriptions',
+        description:
+          'Nothing changes for current subscribers. Your subscription, renewals and billing portal keep working as before.',
+      },
+      {
+        type: 'improved',
+        title: 'Security updates',
+        description:
+          'Updated the server image to Alpine 3.25 and refreshed the sign-in and network libraries, which fixes the known issues reported for the Docker image.',
+      },
+    ],
+  },
+  {
+    version: 'v1.23.3',
+    date: 'December 4, 2026',
+    summary:
+      'Fixes setup with the demo budget, changes made while the app reconnects, and the colour of the recurring transaction save button.',
+    items: [
+      {
+        type: 'fixed',
+        title: 'Setup with the demo budget',
+        description:
+          'Choosing the demo budget during setup could fail after the password step and start the step again. The demo budget now opens as expected.',
+      },
+      {
+        type: 'fixed',
+        title: 'Changes while reconnecting',
+        description:
+          'A change made at the moment the app came back online could fail. It now waits for the connection and is saved.',
+      },
+      {
+        type: 'fixed',
+        title: 'Recurring transaction save button',
+        description:
+          'Saving a recurring expense showed a red button that looked like delete. It now uses the normal button colour.',
+      },
+    ],
+  },
+  {
+    version: 'v1.23.2',
+    date: 'December 4, 2026',
+    summary:
+      'Household settlement for couples and housemates, faster transaction entry from the keyboard, a bank sync progress banner, a read-only headless client for self-hosted servers, and fixes for setup after a reload, restores on other devices, lost saves, large uploads on slow connections and settings pages opened directly.',
+    items: [
+      {
+        type: 'new',
+        title: 'Household settlement',
+        description:
+          'Reports › Household settlement works out who owes whom for shared household costs, split by income, equally or by fixed shares. Every participant agrees to the terms from their own login before they count, and settling up stays a normal transfer. Thanks to bockwursthans.',
+      },
+      {
+        type: 'improved',
+        title: 'Enter transactions from the keyboard',
+        description:
+          'Tab moves through amount, date, account, payee, category and memo; typing on a picker searches it; Alt+1/2/3 switch between expense, income and transfer; Ctrl+Shift+Enter saves and starts the next one. Dates can be typed as 24, 24.11 or +1. Thanks to bockwursthans.',
+      },
+      {
+        type: 'improved',
+        title: 'Bank sync progress banner',
+        description:
+          'Sync now, linking a bank and auto-sync show one banner at the top of the app while transactions are fetched and imported, followed by a short summary. Thanks to tinel-c.',
+      },
+      {
+        type: 'new',
+        title: 'Self-hosted: headless client',
+        description:
+          'A read-only Node client can run next to a self-hosted server, join one workspace like a browser and serve it to your own scripts over a local REST API. The server still sees only encrypted data. Thanks to f-liva.',
+      },
+      {
+        type: 'fixed',
+        title: 'Setup continues after a reload',
+        description:
+          'Reloading the page, or the browser restarting the tab, during the first setup started it again from step one. Setup now opens at the step you were on, with your choices kept. Your password and YNAB file are never stored, so those steps are asked again.',
+      },
+      {
+        type: 'fixed',
+        title: 'Guides point to the new sidebar',
+        description:
+          'The German, Spanish, French and Dutch guides for recurring transactions and YNAB import now point to Recurring and Imports in the sidebar.',
+      },
+      {
+        type: 'fixed',
+        title: 'Other devices load a restored backup',
+        description:
+          'After restoring a backup on one device, your other devices could keep showing the old data and say "Up to date". They now download the restored budget when they open, and Sync status shows "Restored on another device" until they have it.',
+      },
+      {
+        type: 'fixed',
+        title: 'Saves no longer lost when the sign-in token is late',
+        description:
+          'The app sometimes sent a request before its sign-in token was ready, and the server refused it. This could leave the end of onboarding unsaved, drop the answer to "Where did you hear about us" and miss the time of your last backup. Requests now wait for the token, and these saves are retried.',
+      },
+      {
+        type: 'fixed',
+        title: 'Large imports and restores on slow connections',
+        description:
+          'Uploading a large budget, for example after a YNAB import, could fail after 15 seconds on a slow connection and only reach the server minutes later. Uploads and downloads of your budget now have up to ten minutes.',
+      },
+      {
+        type: 'fixed',
+        title: 'iPhone: backup time saved after a download',
+        description:
+          'Downloading a database backup in Safari on iPhone could leave the backup unrecorded, so the backup reminder came back. The app now sends it again after the download.',
+      },
+      {
+        type: 'fixed',
+        title: 'Received amount kept with Ctrl+Enter',
+        description:
+          'Saving a transfer between currencies with Ctrl+Enter from the "Received in" cell of the register row saved the converted amount instead of the amount you typed.',
+      },
+      {
+        type: 'fixed',
+        title: 'Imported "Transfers" category',
+        description:
+          'A file import row whose category was "Transfers" but that was not imported as a transfer ended up in the Transfers category with no other side. It now lands in Uncategorized.',
+      },
+      {
+        type: 'fixed',
+        title: 'Settings pages opened from a link or bookmark',
+        description:
+          'Opening a settings page such as Data Management directly, in a new tab or from a bookmark, now opens your budget instead of showing an empty page.',
+      },
+    ],
+    acknowledgements: [
+      {
+        githubUsername: 'bockwursthans',
+        pullRequest: 164,
+        contribution: 'Household settlement and keyboard transaction entry',
+      },
+      { githubUsername: 'tinel-c', pullRequest: 165, contribution: 'Bank sync progress banner' },
+      {
+        githubUsername: 'f-liva',
+        pullRequest: 167,
+        contribution: 'Op-code registry package for the headless client',
+      },
+      {
+        githubUsername: 'f-liva',
+        pullRequest: 172,
+        contribution: 'Runtime hooks for non-browser clients',
+      },
+      {
+        githubUsername: 'f-liva',
+        pullRequest: 173,
+        contribution: 'Read-only headless client for self-hosted servers',
+      },
+    ],
+  },
+  {
     version: 'v1.23.1',
     date: 'November 29, 2026',
     summary:
       'A tidier Settings menu with Recurring and Imports in the sidebar, reports that update right after you edit transactions, bank account numbers in bank sync, and fixes for self-hosted bank sync, GPT-6 Luna and self-hosted password changes.',
-    isLatest: true,
+    isLatest: false,
     items: [
       {
         type: 'improved',

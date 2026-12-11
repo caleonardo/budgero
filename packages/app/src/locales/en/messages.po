@@ -66,6 +66,7 @@ msgid " | Context: {0}k tokens"
 msgstr " | Context: {0}k tokens"
 
 #: src/pages/admin/AdminDashboard.tsx
+#: src/pages/admin/ReleaseEmailSection.tsx
 msgid " | DRY RUN"
 msgstr " | DRY RUN"
 
@@ -191,6 +192,10 @@ msgstr "(Income − spending) ÷ income, month by month"
 msgid "(Offline)"
 msgstr "(Offline)"
 
+#: src/app/layout/desktop-shell/SidebarFooterContent.tsx
+msgid "(opens in a new tab)"
+msgstr "(opens in a new tab)"
+
 #: src/features/import/ui/steps/configure/MappingTab.tsx
 msgid "(Optional)"
 msgstr "(Optional)"
@@ -210,6 +215,11 @@ msgstr "(Required)"
 #: src/features/reports/ui/notebook/FilterEditor.tsx
 msgid "(selected)"
 msgstr "(selected)"
+
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgctxt "settlement-current-user"
+msgid "(you)"
+msgstr "(you)"
 
 #. placeholder {0}: result.accountsRemoved
 #: src/pages/settings/ImportsPage.tsx
@@ -279,8 +289,8 @@ msgstr "{0, plural, one {# account} other {# accounts}}"
 
 #. placeholder {0}: result.reviews
 #: src/features/bank-sync/ui/BankAutoSync.tsx
-msgid "{0, plural, one {# bank transaction needs review} other {# bank transactions need review}}"
-msgstr "{0, plural, one {# bank transaction needs review} other {# bank transactions need review}}"
+#~ msgid "{0, plural, one {# bank transaction needs review} other {# bank transactions need review}}"
+#~ msgstr "{0, plural, one {# bank transaction needs review} other {# bank transactions need review}}"
 
 #. placeholder {0}: data.budgets
 #: src/features/snapshot-history/ui/SnapshotHistoryList.tsx
@@ -445,8 +455,8 @@ msgstr "{0, plural, one {Free up {1} from # category} other {Free up {2} from # 
 #. placeholder {0}: result.imported
 #: src/features/bank-sync/ui/BankAutoSync.tsx
 #: src/features/bank-sync/ui/BankSyncButton.tsx
-msgid "{0, plural, one {Imported # bank transaction} other {Imported # bank transactions}}"
-msgstr "{0, plural, one {Imported # bank transaction} other {Imported # bank transactions}}"
+#~ msgid "{0, plural, one {Imported # bank transaction} other {Imported # bank transactions}}"
+#~ msgstr "{0, plural, one {Imported # bank transaction} other {Imported # bank transactions}}"
 
 #. placeholder {0}: importResult.summary.splitTransactionsImported
 #. placeholder {0}: result.summary.splitTransactionsImported
@@ -475,6 +485,11 @@ msgstr "{0, plural, one {Matched Ready to Assign for # month.} other {Matched Re
 msgid "{0, plural, one {Processed # mutation} other {Processed # mutations}}"
 msgstr "{0, plural, one {Processed # mutation} other {Processed # mutations}}"
 
+#. placeholder {0}: recordable.length
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "{0, plural, one {Record # transfer} other {Record # transfers}}"
+msgstr "{0, plural, one {Record # transfer} other {Record # transfers}}"
+
 #. placeholder {0}: items.length
 #: src/pages/settings/PayeesPage.tsx
 msgid "{0, plural, one {Remove # payee?} other {Remove # payees?}}"
@@ -497,6 +512,11 @@ msgstr "{0, plural, one {row} other {rows}}"
 #: src/pages/analytics/insights.ts
 msgid "{0, plural, one {Savings target of {1} was met in {hit} of # month.} other {Savings target of {2} was met in {hit} of # months.}}"
 msgstr "{0, plural, one {Savings target of {1} was met in {hit} of # month.} other {Savings target of {2} was met in {hit} of # months.}}"
+
+#. placeholder {0}: request.lines.length
+#: src/pages/settlement/SettlementPage.tsx
+msgid "{0, plural, one {Settlement payment recorded.} other {# settlement payments recorded.}}"
+msgstr "{0, plural, one {Settlement payment recorded.} other {# settlement payments recorded.}}"
 
 #. placeholder {0}: sources.length
 #: src/features/import/ui/steps/configure/AccountsInFilePanel.tsx
@@ -581,6 +601,11 @@ msgstr "{0} (header)"
 msgid "{0} (new)"
 msgstr "{0} (new)"
 
+#. placeholder {0}: participant.name
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "{0} (no longer in this workspace)"
+msgstr "{0} (no longer in this workspace)"
+
 #. placeholder {0}: formatAmount(sourceOutflow)
 #. placeholder {1}: sourceAccount.Currency
 #. placeholder {2}: ccAccount.Name
@@ -602,12 +627,25 @@ msgstr "{0} • {1} rule"
 msgid "{0} | Eligible {1} | Already sent {2}{3}"
 msgstr "{0} | Eligible {1} | Already sent {2}{3}"
 
+#. placeholder {0}: status.version
+#. placeholder {1}: status.eligible
+#. placeholder {2}: status.alreadySent
+#. placeholder {3}: status.optedOut
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "{0} | Recipients {1} | Already sent {2} | Opted out {3}"
+msgstr "{0} | Recipients {1} | Already sent {2} | Opted out {3}"
+
 #. placeholder {0}: destinationIds.length
 #. placeholder {0}: session.accounts.length
 #: src/features/bank-sync/ui/EnableBankingBanksCard.tsx
 #: src/features/import/ui/csv-pdf-dialog/useImportDialogState.ts
 msgid "{0} accounts"
 msgstr "{0} accounts"
+
+#. placeholder {0}: active.toLocaleString(locale)
+#: src/pages/admin/AdminDashboard.tsx
+msgid "{0} active"
+msgstr "{0} active"
 
 #. placeholder {0}: current.dau.toLocaleString()
 #. placeholder {1}: current.mau.toLocaleString()
@@ -642,6 +680,11 @@ msgstr "{0} behind"
 msgid "{0} can log in again"
 msgstr "{0} can log in again"
 
+#. placeholder {0}: k.churned
+#: src/pages/admin/RevenueSection.tsx
+msgid "{0} cancelled"
+msgstr "{0} cancelled"
+
 #. placeholder {0}: user.email
 #: src/pages/admin/SelfHostAdminUsers.tsx
 msgid "{0} cannot log in"
@@ -670,6 +713,11 @@ msgstr "{0} connected"
 #: src/pages/settings/ImportsPage.tsx
 msgid "{0} duplicates · {1} user skipped · {2} invalid · {3} failed"
 msgstr "{0} duplicates · {1} user skipped · {2} invalid · {3} failed"
+
+#. placeholder {0}: k.churned
+#: src/pages/admin/RevenueSection.tsx
+#~ msgid "{0} ended"
+#~ msgstr "{0} ended"
 
 #. placeholder {0}: state.selectedCats.length
 #: src/pages/onboarding/steps/CategoriesStep.tsx
@@ -746,6 +794,12 @@ msgstr "{0} of {1} exact"
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "{0} of {1} months exact"
 msgstr "{0} of {1} months exact"
+
+#. placeholder {0}: k.paid
+#. placeholder {1}: k.signups
+#: src/pages/admin/RevenueSection.tsx
+msgid "{0} of {1} sign-ups"
+msgstr "{0} of {1} sign-ups"
 
 #. placeholder {0}: verification.categories.matched
 #. placeholder {1}: verification.categories.checked
@@ -840,6 +894,11 @@ msgstr "{0} transaction{1} waiting"
 msgid "{0} transactions across all accounts"
 msgstr "{0} transactions across all accounts"
 
+#. placeholder {0}: k.label
+#: src/pages/admin/RevenueSection.tsx
+msgid "{0} trend"
+msgstr "{0} trend"
+
 #. placeholder {0}: uncategorizedData.total
 #: src/pages/accounts/AccountsPage.tsx
 msgid "{0} uncategorized"
@@ -866,6 +925,13 @@ msgstr "{0} will open automatically next time."
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "{0}: {1} on {2}"
 msgstr "{0}: {1} on {2}"
+
+#. placeholder {0}: src.provider
+#. placeholder {1}: src.payments
+#. placeholder {2}: src.subscriptions
+#: src/pages/admin/RevenueSection.tsx
+msgid "{0}: {1} payments, {2} subscriptions"
+msgstr "{0}: {1} payments, {2} subscriptions"
 
 #. placeholder {0}: cell.active
 #. placeholder {1}: cell.cohort_size
@@ -1114,6 +1180,10 @@ msgstr "{count, plural, one {Weekly} other {Every # weeks}}"
 msgid "{count, plural, one {Yearly} other {Every # years}}"
 msgstr "{count, plural, one {Yearly} other {Every # years}}"
 
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "{count} selected"
+msgstr "{count} selected"
+
 #: src/features/page-guides/ui/guide-visuals.tsx
 msgid "{count} transactions"
 msgstr "{count} transactions"
@@ -1225,6 +1295,14 @@ msgstr "{firstGroup} and {secondGroup}"
 msgid "{formattedPayment}/mo"
 msgstr "{formattedPayment}/mo"
 
+#: src/pages/admin/AdminDashboard.tsx
+msgid "{founding} founding, {beta} free"
+msgstr "{founding} founding, {beta} free"
+
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "{from} pays {to} {amount}. It is recorded as transfers between your personal accounts, so the open balance goes down by what you enter here."
+msgstr "{from} pays {to} {amount}. It is recorded as transfers between your personal accounts, so the open balance goes down by what you enter here."
+
 #: src/pages/analytics/components/GoalFundingList.tsx
 msgid "{funded} of {target}"
 msgstr "{funded} of {target}"
@@ -1256,6 +1334,10 @@ msgstr "{groupFunded} of {groupTarget}"
 #: src/pages/analytics/reports/ScenarioReport.tsx
 msgid "{horizon} months"
 msgstr "{horizon} months"
+
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
+msgid "{imported, plural, one {Imported # bank transaction} other {Imported # bank transactions}}"
+msgstr "{imported, plural, one {Imported # bank transaction} other {Imported # bank transactions}}"
 
 #: src/features/import/ui/steps/PreviewStep.tsx
 msgid "{importing, plural, one {Import # transaction} other {Import # transactions}}"
@@ -1377,6 +1459,10 @@ msgstr "{metricName} in {period}: {value}."
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "{metrics} by {by}"
 msgstr "{metrics} by {by}"
+
+#: src/features/transactions/ui/TransactionsBatchToolbar.tsx
+msgid "{missingCount, plural, one {# selected transaction no longer exists and was skipped.} other {# selected transactions no longer exist and were skipped.}}"
+msgstr "{missingCount, plural, one {# selected transaction no longer exists and was skipped.} other {# selected transactions no longer exist and were skipped.}}"
 
 #: src/features/debt/ui/PayoffSimulator.tsx
 #: src/pages/accounts/AccountsPage.tsx
@@ -1561,6 +1647,10 @@ msgstr "{org} needs attention in SimpleFIN Bridge. Sign in there and fix the con
 msgid "{overText} over the goal"
 msgstr "{overText} over the goal"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "{p}M"
+msgstr "{p}M"
+
 #: src/pages/accounts/components/AccountGroupSection.tsx
 #: src/pages/accounts/components/NetWorthCard.tsx
 msgid "{periodLabel} change"
@@ -1596,6 +1686,14 @@ msgstr "{restoredCount, plural, one {Restored # transaction.} other {Restored # 
 msgid "{revalued, plural, one {Today's cache refetched; # account revalued.} other {Today's cache refetched; # accounts revalued.}}"
 msgstr "{revalued, plural, one {Today's cache refetched; # account revalued.} other {Today's cache refetched; # accounts revalued.}}"
 
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
+msgid "{reviews, plural, one {# bank transaction needs review} other {# bank transactions need review}}"
+msgstr "{reviews, plural, one {# bank transaction needs review} other {# bank transactions need review}}"
+
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
+msgid "{reviews, plural, one {# needs review} other {# need review}}"
+msgstr "{reviews, plural, one {# needs review} other {# need review}}"
+
 #: src/pages/explorer-page/hooks/useExplorerState.ts
 msgid "{rowCount, plural, one {# row × {columnCount} columns copied to the clipboard} other {# rows × {columnCount} columns copied to the clipboard}}"
 msgstr "{rowCount, plural, one {# row × {columnCount} columns copied to the clipboard} other {# rows × {columnCount} columns copied to the clipboard}}"
@@ -1625,6 +1723,10 @@ msgstr "{rowsWithoutAccount, plural, one {One row has an empty \"{0}\" value. It
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "{rtaMonths, plural, one {In # month, Ready to Assign differs from what YNAB showed.} other {In # months, Ready to Assign differs from what YNAB showed.}}"
 msgstr "{rtaMonths, plural, one {In # month, Ready to Assign differs from what YNAB showed.} other {In # months, Ready to Assign differs from what YNAB showed.}}"
+
+#: src/features/transactions/ui/add-transaction/TransactionFormActions.tsx
+msgid "{saveShortcut} save · {saveAnotherShortcut} save and add another · {typeShortcut} expense, income, transfer"
+msgstr "{saveShortcut} save · {saveAnotherShortcut} save and add another · {typeShortcut} expense, income, transfer"
 
 #: src/features/reports/ui/notebook/FilterEditor.tsx
 msgid "{selectedCount, plural, one {# selected} other {# selected}}"
@@ -1692,6 +1794,10 @@ msgstr "{unsafeTransactionCount, plural, one {# transaction contains an amount o
 #: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
 msgid "{upcomingCount} upcoming"
 msgstr "{upcomingCount} upcoming"
+
+#: src/pages/admin/components/admin-ui.tsx
+msgid "{value} vs previous"
+msgstr "{value} vs previous"
 
 #: src/features/reports/ui/notebook/viz/CalendarHeatmapView.tsx
 msgid "{yearText}: {total} over {activeDays} days"
@@ -1829,8 +1935,6 @@ msgstr "<0/>Add User"
 msgid "<0/>Add Warranty"
 msgstr "<0/>Add Warranty"
 
-#: src/pages/admin/admin-users/UserDetailsDialog.tsx
-#: src/pages/admin/admin-users/UserTableRow.tsx
 #: src/pages/admin/SelfHostAdminUsers.tsx
 msgid "<0/>Admin"
 msgstr "<0/>Admin"
@@ -1856,8 +1960,8 @@ msgid "<0/>All Accounts"
 msgstr "<0/>All Accounts"
 
 #: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
-msgid "<0/>All on-budget accounts"
-msgstr "<0/>All on-budget accounts"
+#~ msgid "<0/>All on-budget accounts"
+#~ msgstr "<0/>All on-budget accounts"
 
 #: src/widgets/navigation/MobileBottomNav.tsx
 msgid "<0/>All Transactions"
@@ -1915,7 +2019,6 @@ msgstr "<0/>Biggest Transactions"
 msgid "<0/>Billing Management"
 msgstr "<0/>Billing Management"
 
-#: src/pages/admin/admin-users/UserTableRow.tsx
 #: src/pages/admin/SelfHostAdminUsers.tsx
 msgid "<0/>Blocked"
 msgstr "<0/>Blocked"
@@ -1989,8 +2092,8 @@ msgid "<0/>Clear selection"
 msgstr "<0/>Clear selection"
 
 #: src/pages/admin/admin-users/UserDetailsDialog.tsx
-msgid "<0/>Collaboration"
-msgstr "<0/>Collaboration"
+#~ msgid "<0/>Collaboration"
+#~ msgstr "<0/>Collaboration"
 
 #: src/features/budgeting/ui/BudgetToolbar.tsx
 msgid "<0/>Collapse"
@@ -2055,8 +2158,8 @@ msgid "<0/>Creating workspace..."
 msgstr "<0/>Creating workspace..."
 
 #: src/pages/admin/StickinessAnalyticsSection.tsx
-msgid "<0/>Current DAU/MAU"
-msgstr "<0/>Current DAU/MAU"
+#~ msgid "<0/>Current DAU/MAU"
+#~ msgstr "<0/>Current DAU/MAU"
 
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "<0/>Current Plan"
@@ -2066,7 +2169,6 @@ msgstr "<0/>Current Plan"
 msgid "<0/>Custom Exchange Rates"
 msgstr "<0/>Custom Exchange Rates"
 
-#: src/pages/admin/sql-explorer/SchemaSidebar.tsx
 #: src/pages/explorer-page/components/SchemaSidebar.tsx
 msgid "<0/>Database Schema"
 msgstr "<0/>Database Schema"
@@ -2167,8 +2269,8 @@ msgstr "<0/>Financial Stats"
 
 #: src/pages/admin/admin-users/UserDetailsDialog.tsx
 #: src/pages/admin/admin-users/UserTableRow.tsx
-msgid "<0/>Founding"
-msgstr "<0/>Founding"
+#~ msgid "<0/>Founding"
+#~ msgstr "<0/>Founding"
 
 #: src/widgets/dashboard/AtAGlance.tsx
 msgid "<0/>Goals Progress"
@@ -2280,8 +2382,8 @@ msgid "<0/>Make Admin"
 msgstr "<0/>Make Admin"
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "<0/>Manage Users"
-msgstr "<0/>Manage Users"
+#~ msgid "<0/>Manage Users"
+#~ msgstr "<0/>Manage Users"
 
 #: src/pages/settings/AppearancePage.tsx
 msgid "<0/>Mobile Budget View"
@@ -2396,8 +2498,6 @@ msgstr "<0/>Reconcile Account"
 msgid "<0/>Reconciled {0}"
 msgstr "<0/>Reconciled {0}"
 
-#: src/pages/admin/admin-users/AdminUsersHeader.tsx
-#: src/pages/admin/AdminDashboard.tsx
 #: src/pages/admin/SelfHostAdminDashboard.tsx
 #: src/pages/admin/SelfHostAdminUsers.tsx
 #: src/pages/settings/AuditLogPage.tsx
@@ -2444,6 +2544,10 @@ msgstr "<0/>Retry"
 #: src/pages/settings/push-api/EncryptionInfoPanel.tsx
 msgid "<0/>Reveal Encryption Key"
 msgstr "<0/>Reveal Encryption Key"
+
+#: src/pages/admin/RevenueSection.tsx
+#~ msgid "<0/>Revenue"
+#~ msgstr "<0/>Revenue"
 
 #: src/pages/admin/admin-users/UserDetailsDialog.tsx
 #: src/pages/admin/admin-users/UserTableRow.tsx
@@ -2510,24 +2614,24 @@ msgid "<0/>Sidebar"
 msgstr "<0/>Sidebar"
 
 #: src/pages/admin/SignupsSection.tsx
-msgid "<0/>Signups"
-msgstr "<0/>Signups"
+#~ msgid "<0/>Signups"
+#~ msgstr "<0/>Signups"
 
 #: src/pages/admin/sql-explorer/AdminSqlExplorer.tsx
-msgid "<0/>SQL Explorer"
-msgstr "<0/>SQL Explorer"
+#~ msgid "<0/>SQL Explorer"
+#~ msgstr "<0/>SQL Explorer"
 
 #: src/pages/admin/StickinessAnalyticsSection.tsx
-msgid "<0/>Stickiness & retention"
-msgstr "<0/>Stickiness & retention"
+#~ msgid "<0/>Stickiness & retention"
+#~ msgstr "<0/>Stickiness & retention"
 
 #: src/pages/admin/admin-users/AdminUsersHeader.tsx
-msgid "<0/>Sync Clerk Users"
-msgstr "<0/>Sync Clerk Users"
+#~ msgid "<0/>Sync Clerk Users"
+#~ msgstr "<0/>Sync Clerk Users"
 
 #: src/pages/admin/admin-users/AdminUsersHeader.tsx
-msgid "<0/>Sync Subscriptions"
-msgstr "<0/>Sync Subscriptions"
+#~ msgid "<0/>Sync Subscriptions"
+#~ msgstr "<0/>Sync Subscriptions"
 
 #: src/pages/settings/components/IncomeCategoriesCard.tsx
 msgid "<0/>System category · always available"
@@ -2629,8 +2733,8 @@ msgstr "<0>{0}</0> signups from {1} to {2} (UTC)"
 #. placeholder {0}: stats?.foundingMembers || 0
 #. placeholder {1}: stats?.betaUsers || 0
 #: src/pages/admin/AdminDashboard.tsx
-msgid "<0>{0}</0>founding, <1>{1}</1>free access"
-msgstr "<0>{0}</0>founding, <1>{1}</1>free access"
+#~ msgid "<0>{0}</0>founding, <1>{1}</1>free access"
+#~ msgstr "<0>{0}</0>founding, <1>{1}</1>free access"
 
 #. placeholder {0}: account.Name
 #. placeholder {1}: toDecimal(asMilli(balance)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2, })
@@ -2652,8 +2756,8 @@ msgstr "<0>{0}</0>memberships<1/><2>{1}</2>owned"
 
 #. placeholder {0}: stats?.trialUsers || 0
 #: src/pages/admin/AdminDashboard.tsx
-msgid "<0>{0}</0>on trial"
-msgstr "<0>{0}</0>on trial"
+#~ msgid "<0>{0}</0>on trial"
+#~ msgstr "<0>{0}</0>on trial"
 
 #. placeholder {0}: formatOpCode(pendingAction.entry.op)
 #: src/pages/settings/AuditLogPage.tsx
@@ -2666,8 +2770,8 @@ msgstr "<0>{currentVersion}</0>→ latest build"
 
 #. placeholder {0}: stats?.activeUsers || 0
 #: src/pages/admin/AdminDashboard.tsx
-msgid "<0>+{0}</0>active"
-msgstr "<0>+{0}</0>active"
+#~ msgid "<0>+{0}</0>active"
+#~ msgstr "<0>+{0}</0>active"
 
 #: src/features/budgeting/ui/BudgetContextPanel.tsx
 msgid "<0><1/></0>Activity"
@@ -2685,7 +2789,6 @@ msgstr "<0><1/></0>Available"
 msgid "<0><1/></0>Categories"
 msgstr "<0><1/></0>Categories"
 
-#: src/features/transactions/ui/desktop-table/TransactionTableFooter.tsx
 #: src/features/transactions/ui/MobileTransactionList.tsx
 msgid "<0><1/></0>Previous"
 msgstr "<0><1/></0>Previous"
@@ -3038,6 +3141,10 @@ msgstr "A bank returned no accounts. In the <0>control panel</0>, link those acc
 msgid "A brief description helps us understand the issue."
 msgstr "A brief description helps us understand the issue."
 
+#: src/pages/settlement/settlement-messages.ts
+msgid "A category can't count as income and as a shared expense."
+msgstr "A category can't count as income and as a shared expense."
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "A closing parenthesis ) is missing."
 msgstr "A closing parenthesis ) is missing."
@@ -3114,6 +3221,10 @@ msgstr "A minute a day keeps your budget in step with your bank."
 msgid "A new Budgero build is ready to install. Refresh now to load the latest features and fixes."
 msgstr "A new Budgero build is ready to install. Refresh now to load the latest features and fixes."
 
+#: src/pages/settlement/settlement-messages.ts
+msgid "A personal category belongs to one person only and can't also be shared or count as income."
+msgstr "A personal category belongs to one person only and can't also be shared or count as income."
+
 #: src/features/reports/ui/notebook/viz/PivotTableView.tsx
 msgid "A pivot table needs two groupings and a metric."
 msgstr "A pivot table needs two groupings and a metric."
@@ -3134,6 +3245,10 @@ msgstr "A radar needs at least 3 values to compare"
 msgid "A rate for one transaction"
 msgstr "A rate for one transaction"
 
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "A receipt is on its way to your email. You can see invoices, change your plan or cancel at any time in Settings → Subscription."
+msgstr "A receipt is on its way to your email. You can see invoices, change your plan or cancel at any time in Settings → Subscription."
+
 #: src/entities/recurring/lib/error-message.ts
 msgid "A recurring transfer can't be split. Remove the split lines first."
 msgstr "A recurring transfer can't be split. Remove the split lines first."
@@ -3150,7 +3265,15 @@ msgstr "A result filter couldn’t be read and was left out."
 msgid "A rule checks a transaction against conditions on memo, payee, amount or account, joined with AND or OR, then runs its actions, such as Set category or Set payee. Choose New rule to make one; when several rules match, the lower run order goes first."
 msgstr "A rule checks a transaction against conditions on memo, payee, amount or account, joined with AND or OR, then runs its actions, such as Set category or Set payee. Choose New rule to make one; when several rules match, the lower run order goes first."
 
-#: src/shared/mutations/op-code-registry/domains/transactions.ts
+#: src/pages/settlement/settlement-messages.ts
+msgid "A settlement can have at most {SETTLEMENT_MAX_PARTICIPANTS} participants."
+msgstr "A settlement can have at most {SETTLEMENT_MAX_PARTICIPANTS} participants."
+
+#: src/pages/settings/components/EmailSettingsCard.tsx
+msgid "A short email with what changed when a new version of Budgero comes out. Emails about your account and subscription always arrive."
+msgstr "A short email with what changed when a new version of Budgero comes out. Emails about your account and subscription always arrive."
+
+#: ../ops/src/op-code-registry/domains/transactions.ts
 msgid "A split line can have a category or a transfer account, not both."
 msgstr "A split line can have a category or a transfer account, not both."
 
@@ -3158,8 +3281,8 @@ msgstr "A split line can have a category or a transfer account, not both."
 msgid "A split line can't transfer to the recurring transaction's own account."
 msgstr "A split line can't transfer to the recurring transaction's own account."
 
+#: ../ops/src/op-code-registry/domains/transactions.ts
 #: src/features/transactions/ui/add-transaction/useAddTransactionForm.ts
-#: src/shared/mutations/op-code-registry/domains/transactions.ts
 msgid "A split line can't transfer to the transaction's own account."
 msgstr "A split line can't transfer to the transaction's own account."
 
@@ -3227,6 +3350,15 @@ msgstr "Access ended {until}. Reconnect to keep syncing."
 #: src/features/bank-sync/ui/EnableBankingBanksCard.tsx
 msgid "Access expires {until}"
 msgstr "Access expires {until}"
+
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Access key revoked"
+msgstr "Access key revoked"
+
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+#: src/shared/model/nav-registry.ts
+msgid "Access keys"
+msgstr "Access keys"
 
 #: src/features/subscription/ui/SharedWorkspaceAccessRequired.tsx
 msgid "Access Required"
@@ -3307,8 +3439,7 @@ msgstr "Account deleted"
 msgid "Account for {source}"
 msgstr "Account for {source}"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Account Name"
 msgstr "Account Name"
 
@@ -3339,8 +3470,7 @@ msgstr "Account settings need a live connection to Clerk. Please reconnect to th
 msgid "Account type"
 msgstr "Account type"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Account Type"
 msgstr "Account Type"
 
@@ -3366,7 +3496,6 @@ msgstr "Account: {shown}"
 
 #: src/app/layout/desktop-shell/constants.ts
 #: src/app/layout/desktop-shell/SidebarNav.tsx
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/transactions/ui/form/AccountSelect.tsx
@@ -3483,8 +3612,16 @@ msgid "Active spaces"
 msgstr "Active spaces"
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Active Subscribers"
-msgstr "Active Subscribers"
+#~ msgid "Active Subscribers"
+#~ msgstr "Active Subscribers"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Active subscriptions"
+msgstr "Active subscriptions"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Active subscriptions over time"
+msgstr "Active subscriptions over time"
 
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Active, paused, or ended (no more occurrences)."
@@ -3522,7 +3659,7 @@ msgctxt "mobile nav"
 msgid "Add"
 msgstr "Add"
 
-#: src/shared/mutations/op-code-registry/shared.ts
+#: ../ops/src/op-code-registry/shared.ts
 msgid "Add a {from} to {to} exchange rate to save this received amount."
 msgstr "Add a {from} to {to} exchange rate to save this received amount."
 
@@ -3536,6 +3673,10 @@ msgstr "Add a card"
 #: src/features/first-steps/ui/FirstStepsCard.tsx
 msgid "Add a category first, then give it a goal."
 msgstr "Add a category first, then give it a goal."
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Add a change"
+msgstr "Add a change"
 
 #: src/pages/settings/CurrencySettingsPage.tsx
 msgid "Add a custom rate to override automatically fetched exchange rates for specific date ranges."
@@ -3614,6 +3755,10 @@ msgstr "Add at least one action for Budgero to perform."
 msgid "Add at least one condition to control when the rule runs."
 msgstr "Add at least one condition to control when the rule runs."
 
+#: src/pages/settlement/settlement-messages.ts
+msgid "Add at least two participants."
+msgstr "Add at least two participants."
+
 #: src/features/bank-sync/ui/EnableBankingBanksCard.tsx
 msgid "Add bank"
 msgstr "Add bank"
@@ -3634,6 +3779,10 @@ msgstr "Add Category"
 #: src/features/category-management/ui/AddCategoryGroupDialog.tsx
 msgid "Add Category Group"
 msgstr "Add Category Group"
+
+#: src/pages/settlement/components/SettlementTermsList.tsx
+msgid "Add change"
+msgstr "Add change"
 
 #: src/features/reports/ui/SaveReportDialog.tsx
 msgid "Add charts to visualize your query results"
@@ -3684,6 +3833,10 @@ msgstr "Add new payees, rename existing ones, or clear them from your transactio
 msgid "Add New Transaction"
 msgstr "Add New Transaction"
 
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Add participant"
+msgstr "Add participant"
+
 #: src/features/account-management/ui/InterestRateScheduleEditor.tsx
 msgid "Add rate change"
 msgstr "Add rate change"
@@ -3725,6 +3878,10 @@ msgstr "Add transaction ({0})"
 #: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 msgid "Add transaction (register)"
 msgstr "Add transaction (register)"
+
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
+msgid "Add transaction dialog"
+msgstr "Add transaction dialog"
 
 #: src/pages/settings/AppearancePage.tsx
 msgid "Add transactions"
@@ -3791,8 +3948,8 @@ msgid "Adjust the date range or filters to explore other results."
 msgstr "Adjust the date range or filters to explore other results."
 
 #: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
-msgid "Adjust the filters or date range to explore other periods."
-msgstr "Adjust the filters or date range to explore other periods."
+#~ msgid "Adjust the filters or date range to explore other periods."
+#~ msgstr "Adjust the filters or date range to explore other periods."
 
 #: src/pages/analytics/reports/ScenarioReport.tsx
 msgid "Adjust the scenario"
@@ -3810,9 +3967,15 @@ msgstr "Adjust your filters or add a new transaction to get started."
 msgid "Adjustment Needed:"
 msgstr "Adjustment Needed:"
 
+#: src/pages/admin/admin-users/UserDetailsDialog.tsx
+#: src/pages/admin/admin-users/UserTableRow.tsx
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Admin Dashboard"
-msgstr "Admin Dashboard"
+msgid "Admin"
+msgstr "Admin"
+
+#: src/pages/admin/AdminDashboard.tsx
+#~ msgid "Admin Dashboard"
+#~ msgstr "Admin Dashboard"
 
 #: src/app/layout/AdminSidebar.tsx
 msgid "Admin Panel"
@@ -3834,6 +3997,10 @@ msgstr "After {0}"
 #: src/features/transactions/ui/add-transaction/RecurringOptionsSection.tsx
 msgid "After N occurrences"
 msgstr "After N occurrences"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "after refunds"
+msgstr "after refunds"
 
 #: src/features/reports/ui/SaveReportDialog.tsx
 msgid "Aggregate Function"
@@ -3888,6 +4055,7 @@ msgstr "Algorithm"
 #: src/features/budgeting/ui/BudgetContextPanel.tsx
 #: src/features/import/ui/steps/PreviewStep.tsx
 #: src/features/reports/ui/notebook/viz/ChartSettings.tsx
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/reports/ReportsHomePage.tsx
 msgid "All"
 msgstr "All"
@@ -3935,6 +4103,7 @@ msgid "All category groups"
 msgstr "All category groups"
 
 #: src/pages/admin/AdminDashboard.tsx
+#: src/pages/admin/ReleaseEmailSection.tsx
 #: src/widgets/dashboard/UncategorizedTransactionsCard.tsx
 msgid "All caught up"
 msgstr "All caught up"
@@ -3942,6 +4111,10 @@ msgstr "All caught up"
 #: src/pages/settings/SecurityPage.tsx
 msgid "All fields are required"
 msgstr "All fields are required"
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "All fixed shares are zero for part of this period, so the shared expenses there are split equally."
+msgstr "All fixed shares are zero for part of this period, so the shared expenses there are split equally."
 
 #: src/features/budget-planning/ui/assign-dropdown/useAssignDropdownState.tsx
 msgid "All goals are fully funded!"
@@ -3964,12 +4137,16 @@ msgid "All of these differences are more than a year old."
 msgstr "All of these differences are more than a year old."
 
 #: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
-msgid "All on-budget accounts"
-msgstr "All on-budget accounts"
+#~ msgid "All on-budget accounts"
+#~ msgstr "All on-budget accounts"
 
 #: src/pages/analytics/components/AnalyticsFilterBar.tsx
 msgid "All payees"
 msgstr "All payees"
+
+#: src/pages/admin/AdminDashboard.tsx
+msgid "all providers"
+msgstr "all providers"
 
 #: src/shared/model/nav-registry.ts
 msgid "All reports"
@@ -4041,6 +4218,10 @@ msgstr "Allocate {stillNeeded} more to complete this month's target"
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Allocate This Month"
 msgstr "Allocate This Month"
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Allow deletes"
+msgstr "Allow deletes"
 
 #: src/pages/settings/BudgetSettingsPage.tsx
 msgid "Allow over-assignment"
@@ -4117,6 +4298,7 @@ msgstr "Amortization Table"
 #: src/pages/analytics/reports/ScenarioReport.tsx
 #: src/pages/settings/components/DuplicateHintSettingsCard.tsx
 #: src/pages/settings/subscription/InvoicesTable.tsx
+#: src/pages/settlement/components/SettlementProgressCard.tsx
 #: src/pages/warranties/components/WarrantyFormDialog.tsx
 #: src/pages/warranties/components/WarrantyTable.tsx
 msgid "Amount"
@@ -4158,9 +4340,17 @@ msgstr "Amount owed"
 msgid "Amount to start the month with"
 msgstr "Amount to start the month with"
 
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
+msgid "Amount, date, account, payee, category, memo"
+msgstr "Amount, date, account, payee, category, memo"
+
 #: src/features/rules/ui/RuleHistoryDrawer.tsx
 msgid "Amount:"
 msgstr "Amount:"
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "An account can belong to one participant only."
+msgstr "An account can belong to one participant only."
 
 #: src/features/import/lib/plan-file-import.ts
 msgid "An account named \"{newName}\" already exists. In Configuration, choose it for \"{accountName}\" or give the new account another name."
@@ -4227,6 +4417,10 @@ msgstr "Annual percentage rate, e.g., 5 for 5%."
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Annual service"
 msgstr "Annual service"
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "Another change already starts in this month. Edit that one instead."
+msgstr "Another change already starts in this month. Edit that one instead."
 
 #: src/features/account-management/ui/InterestRateScheduleEditor.tsx
 msgid "Another rate already starts on this date."
@@ -4312,6 +4506,7 @@ msgid "Applies"
 msgstr "Applies"
 
 #: src/features/goal-management/ui/GoalTimeframeFields.tsx
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
 msgid "Applies from"
 msgstr "Applies from"
 
@@ -4834,6 +5029,7 @@ msgstr "Bakery"
 #: src/pages/accounts/AccountPage.tsx
 #: src/pages/accounts/components/AccountSummaryCards.tsx
 #: src/pages/analytics/reports/ScenarioReport.tsx
+#: src/pages/settlement/components/SettlementSummary.tsx
 #: src/widgets/dashboard/BalanceAreaChart.tsx
 msgid "Balance"
 msgstr "Balance"
@@ -4910,12 +5106,17 @@ msgstr "Bank sync"
 #: src/features/bank-sync/model/run-bank-sync.ts
 #: src/features/bank-sync/ui/BankConnectionPanel.tsx
 #: src/features/bank-sync/ui/BankSyncButton.tsx
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 msgid "Bank sync failed"
 msgstr "Bank sync failed"
 
 #: src/features/bank-sync/ui/BankConnectionPanel.tsx
-msgid "Bank sync finished"
-msgstr "Bank sync finished"
+#~ msgid "Bank sync finished"
+#~ msgstr "Bank sync finished"
+
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
+msgid "Bank sync progress {current} of {total}"
+msgstr "Bank sync progress {current} of {total}"
 
 #: src/features/bank-sync/ui/ConnectSimpleFINCard.tsx
 msgid "Bank sync uses your own SimpleFIN Bridge subscription. Budgero talks to SimpleFIN directly from this device; our servers never see your bank data."
@@ -4993,8 +5194,8 @@ msgid "Beta Tester"
 msgstr "Beta Tester"
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Beta Testers"
-msgstr "Beta Testers"
+#~ msgid "Beta Testers"
+#~ msgstr "Beta Testers"
 
 #: src/features/reports/ui/notebook/HavingEditor.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
@@ -5067,6 +5268,7 @@ msgstr "Block User"
 #: src/pages/admin/admin-users/InactiveUsersCard.tsx
 #: src/pages/admin/admin-users/useAdminUsersState.ts
 #: src/pages/admin/admin-users/UserDetailsDialog.tsx
+#: src/pages/admin/admin-users/UserTableRow.tsx
 #: src/pages/admin/SelfHostAdminUsers.tsx
 msgid "Blocked"
 msgstr "Blocked"
@@ -5099,6 +5301,10 @@ msgstr "Bookshop"
 msgid "Both accounts use the same currency, so this transfer has no conversion rate."
 msgstr "Both accounts use the same currency, so this transfer has no conversion rate."
 
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "Both need a personal account in the settlement terms to record the payment."
+msgstr "Both need a personal account in the settlement terms to record the payment."
+
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Brazilian Real"
 msgstr "Brazilian Real"
@@ -5116,8 +5322,8 @@ msgid "Breakdown and time series in one card, with tabs (the phone’s home card
 msgstr "Breakdown and time series in one card, with tabs (the phone’s home card)."
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Breakdown of user types"
-msgstr "Breakdown of user types"
+#~ msgid "Breakdown of user types"
+#~ msgstr "Breakdown of user types"
 
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Bring in a file from your bank"
@@ -5194,6 +5400,10 @@ msgstr "Budgero Classic font"
 msgid "Budgero Cloud"
 msgstr "Budgero Cloud"
 
+#: src/pages/admin/AdminDashboard.tsx
+msgid "Budgero Cloud at a glance: people, money and engagement"
+msgstr "Budgero Cloud at a glance: people, money and engagement"
+
 #: src/app/startup/screens.tsx
 msgid "Budgero couldn't finish starting"
 msgstr "Budgero couldn't finish starting"
@@ -5242,6 +5452,10 @@ msgstr "Budgero is continually updated. If you experience issues, share the vers
 msgid "Budgero is fully synchronized."
 msgstr "Budgero is fully synchronized."
 
+#: src/pages/settings/AboutPage.tsx
+msgid "Budgero is open source. A star on GitHub helps other people find it."
+msgstr "Budgero is open source. A star on GitHub helps other people find it."
+
 #: src/app/startup/screens.tsx
 #: src/app/startup/StartupLayout.tsx
 #: src/pages/onboarding/OnboardingFlow.tsx
@@ -5268,6 +5482,10 @@ msgstr "Budgero stores your master password in this browser's IndexedDB until it
 msgid "Budgero tries to detect other format settings, but exports made with the settings above are the only ones that import losslessly."
 msgstr "Budgero tries to detect other format settings, but exports made with the settings above are the only ones that import losslessly."
 
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Budgero user"
+msgstr "Budgero user"
+
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "Budgero value"
 msgstr "Budgero value"
@@ -5292,6 +5510,10 @@ msgstr "Budgero will revert every transaction touched by this run back to its or
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "Budgero-side amounts that may explain these differences. They are hints for comparing with YNAB, not an exact breakdown."
 msgstr "Budgero-side amounts that may explain these differences. They are hints for comparing with YNAB, not an exact breakdown."
+
+#: src/features/ai/lib/client.ts
+msgid "Budgero's security policy blocks {origin}. Plain http only works for a server on this device (localhost); use an https URL. On a self-hosted Budgero, the server admin can allow this address with CSP_CONNECT_SRC."
+msgstr "Budgero's security policy blocks {origin}. Plain http only works for a server on this device (localhost); use an https URL. On a self-hosted Budgero, the server admin can allow this address with CSP_CONNECT_SRC."
 
 #: src/app/layout/desktop-shell/constants.ts
 #: src/app/startup/StartupStepper.tsx
@@ -5320,6 +5542,7 @@ msgid "Budget Account"
 msgstr "Budget Account"
 
 #: src/pages/analytics/components/AnalyticsFilterBar.tsx
+#: src/pages/settlement/useSettlementOptions.ts
 msgid "Budget accounts"
 msgstr "Budget accounts"
 
@@ -5329,8 +5552,7 @@ msgid "Budget Context"
 msgstr "Budget Context"
 
 #: src/app/startup/screens.tsx
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 msgid "Budget created"
 msgstr "Budget created"
 
@@ -5514,6 +5736,10 @@ msgstr "By a date, like a holiday or a yearly bill."
 msgid "By amount"
 msgstr "By amount"
 
+#: src/pages/settlement/settlement-messages.ts
+msgid "By income"
+msgstr "By income"
+
 #: src/features/reports/ui/notebook/GroupingPicker.tsx
 msgid "By part of the date"
 msgstr "By part of the date"
@@ -5604,6 +5830,8 @@ msgstr "Canadian Dollar"
 #: src/pages/dashboard/HomeDashboard.tsx
 #: src/pages/JoinWorkspacePage.tsx
 #: src/pages/reports/question/useDeleteQuestion.tsx
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
 #: src/pages/settings/components/IncomeCategoriesCard.tsx
 #: src/pages/settings/components/WorkspaceRow.tsx
 #: src/pages/settings/CurrencySettingsPage.tsx
@@ -5612,17 +5840,32 @@ msgstr "Canadian Dollar"
 #: src/pages/settings/SecurityPage.tsx
 #: src/pages/settings/subscription/PlanChangeDialog.tsx
 #: src/pages/settings/WorkspaceSettingsPage.tsx
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+#: src/pages/settlement/components/SettleUpDialog.tsx
 #: src/pages/warranties/components/WarrantyFormDialog.tsx
 msgid "Cancel"
 msgstr "Cancel"
+
+#: src/pages/settings/subscription/PlanSelection.tsx
+msgid "Cancel anytime"
+msgstr "Cancel anytime"
 
 #: src/pages/settings/subscription/CancelDialog.tsx
 msgid "Cancel Subscription"
 msgstr "Cancel Subscription"
 
 #: src/features/chat/ui/ToolConfirmation.tsx
+#: src/pages/admin/RevenueSection.tsx
 msgid "Cancelled"
 msgstr "Cancelled"
+
+#: src/pages/admin/RecentActivityCard.tsx
+msgid "Cancelled {p} subscription"
+msgstr "Cancelled {p} subscription"
+
+#: src/pages/admin/RecentActivityCard.tsx
+msgid "Cancelled subscription"
+msgstr "Cancelled subscription"
 
 #. placeholder {0}: formatShortDate(user.subscription_ends_at)
 #: src/pages/admin/admin-users/admin-users.utils.tsx
@@ -5671,8 +5914,8 @@ msgid "Card debt and money available for payment can differ. Use your YNAB plan 
 msgstr "Card debt and money available for payment can differ. Use your YNAB plan to confirm each match. If you cannot identify the match, give the cards distinct names in YNAB and reconnect."
 
 #: src/pages/settings/AppearancePage.tsx
-msgid "Card layout"
-msgstr "Card layout"
+#~ msgid "Card layout"
+#~ msgstr "Card layout"
 
 #: src/features/budget-planning/ui/category-row/CCPaymentCoverPopover.tsx
 msgid "Card payment recorded"
@@ -5769,6 +6012,7 @@ msgstr "Categorized"
 #: src/pages/analytics/components/TargetTable.tsx
 #: src/pages/analytics/reports/PlanRealityReport.tsx
 #: src/pages/analytics/reports/VsExpenseReport.tsx
+#: src/pages/settlement/components/SettlementProgressCard.tsx
 msgid "Category"
 msgstr "Category"
 
@@ -5965,9 +6209,21 @@ msgstr "Changes have been applied to the database."
 msgid "Changes saved successfully."
 msgstr "Changes saved successfully."
 
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Changes start with a month. Earlier months keep being settled with the terms before."
+msgstr "Changes start with a month. Earlier months keep being settled with the terms before."
+
 #: src/pages/settings/SecurityPage.tsx
 msgid "Changing..."
 msgstr "Changing..."
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Charged"
+msgstr "Charged"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Charged per period after refunds, tax included"
+msgstr "Charged per period after refunds, tax included"
 
 #: src/features/reports/ui/notebook/QuestionVisualization.tsx
 #: src/pages/analytics/reports/SpendingReport.tsx
@@ -6052,6 +6308,18 @@ msgstr "Check server logs. Re-sending is safe — delivered users are skipped."
 #: src/pages/admin/SelfHostAdminDashboard.tsx
 msgid "Check that the server is reachable and you have admin access."
 msgstr "Check that the server is reachable and you have admin access."
+
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Check the server logs."
+msgstr "Check the server logs."
+
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Check the server logs. Sending again is safe: users who got it are skipped."
+msgstr "Check the server logs. Sending again is safe: users who got it are skipped."
+
+#: src/pages/settings/components/EmailSettingsCard.tsx
+msgid "Check your connection and try again."
+msgstr "Check your connection and try again."
 
 #: src/shared/pwa/ServiceWorkerUpdateProvider.tsx
 msgid "Checked • {timestamp}"
@@ -6223,6 +6491,10 @@ msgstr "Choose New recurring transaction, or switch on Make recurring while addi
 msgid "Choose Select File under New Import, or drop the file anywhere in Budgero on a computer. No export to hand? The upload step links a spreadsheet and a CSV template."
 msgstr "Choose Select File under New Import, or drop the file anywhere in Budgero on a computer. No export to hand? The upload step links a spreadsheet and a CSV template."
 
+#: src/pages/settlement/settlement-messages.ts
+msgid "Choose the categories of shared expenses."
+msgstr "Choose the categories of shared expenses."
+
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Choose the currency for your budget. You can change the display language in Settings → Appearance."
 msgstr "Choose the currency for your budget. You can change the display language in Settings → Appearance."
@@ -6235,6 +6507,10 @@ msgstr "Choose the database you exported as a Budgero backup. We'll import every
 msgid "Choose the first day of the week for calendars, weekly reports, and “this week” and “last week” searches in this workspace."
 msgstr "Choose the first day of the week for calendars, weekly reports, and “this week” and “last week” searches in this workspace."
 
+#: src/pages/settlement/settlement-messages.ts
+msgid "Choose the income categories that count."
+msgstr "Choose the income categories that count."
+
 #: src/features/bank-sync/ui/EnableBankingSetupCard.tsx
 msgid "Choose the key file"
 msgstr "Choose the key file"
@@ -6242,6 +6518,10 @@ msgstr "Choose the key file"
 #: src/pages/settings/AppearancePage.tsx
 msgid "Choose the language Budgero uses on this device"
 msgstr "Choose the language Budgero uses on this device"
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "Choose the month the change applies from."
+msgstr "Choose the month the change applies from."
 
 #: src/features/budget-management/ui/create-budget-form/YnabCreditPaymentMatching.tsx
 msgid "Choose the payment category belonging to each card so its reserved money and future payments stay together."
@@ -6264,6 +6544,10 @@ msgstr "Choose what the assistant is allowed to do. Disable tools your model han
 msgid "Choose where to file “{0}”."
 msgstr "Choose where to file “{0}”."
 
+#: src/pages/settings/components/EmailSettingsCard.tsx
+msgid "Choose which emails Budgero sends you."
+msgstr "Choose which emails Budgero sends you."
+
 #: src/features/goal-management/ui/GoalSection.tsx
 msgid "Choose which months lose the goal. You can undo this."
 msgstr "Choose which months lose the goal. You can undo this."
@@ -6283,6 +6567,10 @@ msgstr "Choose your preferred color scheme"
 #: src/pages/analytics/reports/PlanRealityReport.tsx
 msgid "chronic"
 msgstr "chronic"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Churn"
+msgstr "Churn"
 
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Cinema"
@@ -6459,6 +6747,10 @@ msgstr "Climbing gym"
 msgid "Close"
 msgstr "Close"
 
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
+msgid "Close a picker, then the dialog"
+msgstr "Close a picker, then the dialog"
+
 #: src/features/debt/ui/PayoffPlanSheet.tsx
 msgid "Close payment plan"
 msgstr "Close payment plan"
@@ -6470,6 +6762,10 @@ msgstr "Closed"
 #: src/features/budget-management/model/icon-options.ts
 msgid "Clothing"
 msgstr "Clothing"
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Code"
+msgstr "Code"
 
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Coffee shop"
@@ -6486,6 +6782,10 @@ msgstr "Cohort bucket"
 #: src/pages/admin/StickinessAnalyticsSection.tsx
 msgid "Cohort retention"
 msgstr "Cohort retention"
+
+#: src/pages/admin/admin-users/UserDetailsDialog.tsx
+msgid "Collaboration"
+msgstr "Collaboration"
 
 #. placeholder {0}: seatUsage.isLoading ? t`Loading…` : `${seatUsage.occupiedSlots}/5`
 #: src/features/budget-sharing/ui/WorkspaceSharingPanel.tsx
@@ -6552,8 +6852,13 @@ msgstr "Cols {colSpan}"
 
 #. placeholder {0}: i + 1
 #: src/features/import/ui/steps/configure/MappingTab.tsx
-msgid "Column {0}"
-msgstr "Column {0}"
+#~ msgid "Column {0}"
+#~ msgstr "Column {0}"
+
+#: src/features/import/lib/parse-import-file.ts
+#: src/features/import/ui/steps/configure/MappingTab.tsx
+msgid "Column {n}"
+msgstr "Column {n}"
 
 #: src/features/import/ui/steps/ConfigureStep.tsx
 msgid "Column Mapping"
@@ -6595,6 +6900,10 @@ msgstr "Comfortable"
 #: src/features/import/ui/steps/configure/FormattingTab.tsx
 msgid "Comma (,)"
 msgstr "Comma (,)"
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Command"
+msgstr "Command"
 
 #: src/pages/admin/AdminDashboard.tsx
 msgid "Common administrative tasks"
@@ -6711,6 +7020,11 @@ msgstr "Connect"
 msgid "CONNECT"
 msgstr "CONNECT"
 
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Connect a device"
+msgstr "Connect a device"
+
 #: src/pages/onboarding/steps/YnabImportStep.tsx
 msgid "CONNECT DIRECTLY"
 msgstr "CONNECT DIRECTLY"
@@ -6722,6 +7036,10 @@ msgstr "Connect European banks with Enable Banking"
 #: src/features/bank-sync/ui/ConnectSimpleFINCard.tsx
 msgid "Connect SimpleFIN Bridge"
 msgstr "Connect SimpleFIN Bridge"
+
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Connect the Budgero command line tool or an AI assistant (MCP) to your budget."
+msgstr "Connect the Budgero command line tool or an AI assistant (MCP) to your budget."
 
 #: src/pages/settings/ai/AISettingsPage.tsx
 msgid "Connect to a local LLM (Ollama, LM Studio) for maximum privacy, or point at a remote OpenAI-compatible API. Local servers keep your data on-device; remote ones do not."
@@ -6750,6 +7068,10 @@ msgstr "Connected"
 #: src/widgets/sync-status/ConnectivityStatus.tsx
 msgid "Connected - Real-time sync active"
 msgstr "Connected - Real-time sync active"
+
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Connected devices"
+msgstr "Connected devices"
 
 #: src/pages/settings/ai/useAISettingsState.ts
 msgid "Connected successfully!"
@@ -6799,6 +7121,10 @@ msgstr "Connectivity status"
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Consecutive months"
 msgstr "Consecutive months"
+
+#: src/pages/settlement/components/SettlementTermsList.tsx
+msgid "Consent"
+msgstr "Consent"
 
 #: src/pages/auth/AuthPage.tsx
 msgid "Contact"
@@ -6922,6 +7248,10 @@ msgstr "Converted to SQL. Saving replaces the notebook version."
 msgid "Copied path"
 msgstr "Copied path"
 
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Copied to clipboard"
+msgstr "Copied to clipboard"
+
 #: src/pages/admin/admin-users/useAdminUsersState.ts
 msgid "Copied!"
 msgstr "Copied!"
@@ -6936,9 +7266,17 @@ msgstr "Copies of this workspace kept by the server, to undo a sync problem."
 msgid "Copy"
 msgstr "Copy"
 
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Copy code"
+msgstr "Copy code"
+
 #: src/features/budget-sharing/ui/WorkspaceSharingPanel.tsx
 msgid "Copy code only"
 msgstr "Copy code only"
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Copy command"
+msgstr "Copy command"
 
 #: src/features/sync-diagnostics/ui/SyncActions.tsx
 msgid "Copy diagnostics"
@@ -6961,6 +7299,10 @@ msgstr "Copy the link or open it in your email client to share."
 #: src/features/budget-management/ui/create-budget-form/YnabPatHelpPopover.tsx
 msgid "Copy the token when it appears and paste it here."
 msgstr "Copy the token when it appears and paste it here."
+
+#: src/pages/admin/admin-users/UserTableRow.tsx
+msgid "Copy user ID"
+msgstr "Copy user ID"
 
 #: src/pages/admin/admin-users/user-details/OverviewTab.tsx
 msgid "Core account and entitlement metadata."
@@ -6997,6 +7339,10 @@ msgstr "Could not connect to YNAB"
 #: src/features/budget-management/ui/CreateBudgetForm.tsx
 msgid "Could not connect to YNAB."
 msgstr "Could not connect to YNAB."
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Could not create the code: {message}"
+msgstr "Could not create the code: {message}"
 
 #: src/pages/custom-dashboards/components/AddToDashboardDialog.tsx
 msgid "Could not create the dashboard"
@@ -7115,6 +7461,10 @@ msgstr "Could not save the message"
 msgid "Could not save the query."
 msgstr "Could not save the query."
 
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Could not start sending"
+msgstr "Could not start sending"
+
 #: src/pages/custom-dashboards/useDashboardEditor.ts
 msgid "Could not undo the changes"
 msgstr "Could not undo the changes"
@@ -7128,6 +7478,10 @@ msgstr "Could not update cleared status"
 #: src/pages/settings/components/GoalFundingSettingsCard.tsx
 msgid "Could not update goal funding settings"
 msgstr "Could not update goal funding settings"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Could not update the payment history"
+msgstr "Could not update the payment history"
 
 #: src/pages/onboarding/invite-code.ts
 msgid "Couldn’t check the code. Try again in a moment."
@@ -7213,6 +7567,10 @@ msgstr "Couldn't restore this version"
 #: src/features/bank-sync/ui/BankFeedSettingsDialog.tsx
 msgid "Couldn't save the settings"
 msgstr "Couldn't save the settings"
+
+#: src/pages/settings/components/EmailSettingsCard.tsx
+msgid "Couldn't save your email setting"
+msgstr "Couldn't save your email setting"
 
 #: src/features/bank-sync/ui/EnableBankingSetupCard.tsx
 msgid "Couldn't verify the app with Enable Banking"
@@ -7350,6 +7708,10 @@ msgstr "Create Budget"
 msgid "Create category groups to organize your spending, then add categories within each group."
 msgstr "Create category groups to organize your spending, then add categories within each group."
 
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Create code"
+msgstr "Create code"
+
 #: src/pages/custom-dashboards/components/DashboardSwitcher.tsx
 msgid "Create dashboard"
 msgstr "Create dashboard"
@@ -7433,6 +7795,12 @@ msgstr "Create Your Workspace"
 #: src/pages/settings/push-api/TokenStatusCard.tsx
 msgid "Created"
 msgstr "Created"
+
+#. placeholder {0}: formatWhen(key.createdAt)
+#. placeholder {1}: formatWhen(key.lastUsedAt)
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Created {0} · Last used {1}"
+msgstr "Created {0} · Last used {1}"
 
 #: src/pages/auth/AuthPage.tsx
 msgid "Creating account…"
@@ -7574,6 +7942,10 @@ msgstr "Current"
 msgid "Current balance"
 msgstr "Current balance"
 
+#: src/pages/admin/StickinessAnalyticsSection.tsx
+msgid "Current DAU/MAU"
+msgstr "Current DAU/MAU"
+
 #: src/pages/explorer-page/sql-utils.ts
 msgid "Current month by category group"
 msgstr "Current month by category group"
@@ -7660,6 +8032,7 @@ msgstr "Custom metric…"
 
 #: src/pages/analytics/analytics-state.ts
 #: src/pages/custom-dashboards/components/DashboardFilterBar.tsx
+#: src/pages/settlement/components/SettlementPeriodPicker.tsx
 msgid "Custom range"
 msgstr "Custom range"
 
@@ -7699,7 +8072,6 @@ msgstr "Cycle: {start} to {end} (repeats {frequency})"
 msgid "Cycling"
 msgstr "Cycling"
 
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/features/analytics/ui/SpendingOverviewContent.tsx
 #: src/features/budget-planning/ui/spending-drawer-mobile/SpendingChart.tsx
 #: src/features/transactions/ui/add-transaction/recurring-form.ts
@@ -7725,6 +8097,10 @@ msgstr "Daily spending calendar"
 #: src/pages/accounts/components/ValueChangeStat.tsx
 msgid "Daily value changes from exchange-rate moves"
 msgstr "Daily value changes from exchange-rate moves"
+
+#: src/pages/admin/StickinessAnalyticsSection.tsx
+msgid "Daily vs monthly active users, and how sign-up cohorts keep coming back"
+msgstr "Daily vs monthly active users, and how sign-up cohorts keep coming back"
 
 #: src/pages/analytics/reports/ScenarioReport.tsx
 msgid "Damped trend (Holt)"
@@ -7825,6 +8201,7 @@ msgstr "Database restored successfully!"
 msgid "Database schema"
 msgstr "Database schema"
 
+#: src/pages/admin/sql-explorer/SchemaSidebar.tsx
 #: src/pages/explorer-page/SqlQuestionView.tsx
 msgid "Database Schema"
 msgstr "Database Schema"
@@ -7849,9 +8226,12 @@ msgstr "Database statistics"
 #: src/features/reports/ui/notebook/FilterEditor.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/features/transactions/ui/desktop-table/TransactionTableHeader.tsx
+#: src/features/transactions/ui/form/DatePickerQuick.tsx
 #: src/features/transactions/ui/MobileTransactionSortControl.tsx
 #: src/pages/admin/admin-users/user-details/BillingTab.tsx
 #: src/pages/settings/subscription/InvoicesTable.tsx
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+#: src/pages/settlement/components/SettleUpDialog.tsx
 msgid "Date"
 msgstr "Date"
 
@@ -7881,6 +8261,10 @@ msgstr "Date the loan started or was disbursed."
 msgid "date_trunc time_bucket strftime epoch list array_agg string_agg approx_count_distinct arg_max arg_min"
 msgstr "date_trunc time_bucket strftime epoch list array_agg string_agg approx_count_distinct arg_max arg_min"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Dates are UTC."
+msgstr "Dates are UTC."
+
 #: src/features/budget-management/ui/create-budget-form/YnabDateOrderChoice.tsx
 msgid "Dates in this export"
 msgstr "Dates in this export"
@@ -7894,6 +8278,7 @@ msgid "DAU/MAU"
 msgstr "DAU/MAU"
 
 #: src/features/reports/ui/notebook/question-labels.ts
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 msgid "Day"
 msgstr "Day"
@@ -8193,6 +8578,11 @@ msgstr "Delete workspace"
 msgid "Deleted \"{name}\""
 msgstr "Deleted \"{name}\""
 
+#: src/pages/settlement/components/SettlementSummary.tsx
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Deleted category"
+msgstr "Deleted category"
+
 #: src/features/rules/ui/RuleHistoryDrawer.tsx
 #: src/features/rules/ui/RuleSummary.tsx
 msgid "Deleted label"
@@ -8201,6 +8591,10 @@ msgstr "Deleted label"
 #: src/pages/onboarding/steps/DoneStep.tsx
 msgid "Deleted when you open yours"
 msgstr "Deleted when you open yours"
+
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Deletes allowed"
+msgstr "Deletes allowed"
 
 #: src/features/account-management/ui/EditAccountDialog.tsx
 #: src/features/budget-planning/ui/GroupNameEditPopover.tsx
@@ -8223,8 +8617,8 @@ msgid "Demo budget"
 msgstr "Demo budget"
 
 #: src/pages/settings/AppearancePage.tsx
-msgid "Denser card layout with column summaries for faster scanning."
-msgstr "Denser card layout with column summaries for faster scanning."
+#~ msgid "Denser card layout with column summaries for faster scanning."
+#~ msgstr "Denser card layout with column summaries for faster scanning."
 
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Department store"
@@ -8305,6 +8699,10 @@ msgstr "Detected in this export"
 msgid "Detected through the YNAB API"
 msgstr "Detected through the YNAB API"
 
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Device name"
+msgstr "Device name"
+
 #: src/features/sync-diagnostics/ui/SyncActions.tsx
 msgid "Diagnostics copied"
 msgstr "Diagnostics copied"
@@ -8350,9 +8748,17 @@ msgstr "Disabled"
 msgid "Disabled by DISABLE_REGISTRATION. Remove this environment flag and restart the server to enable sign-ups here."
 msgstr "Disabled by DISABLE_REGISTRATION. Remove this environment flag and restart the server to enable sign-ups here."
 
+#: src/features/transactions/ui/add-transaction/AddTransactionForm.tsx
+msgid "Discard"
+msgstr "Discard"
+
 #: src/pages/reports/question/NotebookQuestionView.tsx
 msgid "Discard them"
 msgstr "Discard them"
+
+#: src/features/transactions/ui/add-transaction/AddTransactionForm.tsx
+msgid "Discard this transaction?"
+msgstr "Discard this transaction?"
 
 #: src/features/snapshot-history/ui/SnapshotHistoryList.tsx
 msgid "Discards any change made after it, imports included."
@@ -8369,6 +8775,10 @@ msgstr "Disconnect bank sync?"
 #: src/pages/settings/AboutPage.tsx
 msgid "Discord Community"
 msgstr "Discord Community"
+
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
+msgid "Dismiss"
+msgstr "Dismiss"
 
 #: src/features/app-update/ui/UpdateAvailableBanner.tsx
 #: src/features/subscription/ui/TrialEndingBanner.tsx
@@ -8415,6 +8825,7 @@ msgstr "Don’t import"
 #: src/features/reports/ui/notebook/ExpressionEditor.tsx
 #: src/features/sync-diagnostics/ui/SyncOverviewCards.tsx
 #: src/pages/custom-dashboards/components/DashboardEditBar.tsx
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
 msgid "Done"
 msgstr "Done"
 
@@ -8518,6 +8929,10 @@ msgstr "Dry Run"
 #: src/pages/admin/sql-explorer/useSqlExplorerState.ts
 msgid "Dry Run Complete"
 msgstr "Dry Run Complete"
+
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Dry run: the test email was not sent"
+msgstr "Dry run: the test email was not sent"
 
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Due date"
@@ -8635,6 +9050,10 @@ msgstr "Each account with its balance from transactions."
 msgid "Each account's balance at the end of every day, week or month, for net worth over time."
 msgstr "Each account's balance at the end of every day, week or month, for net worth over time."
 
+#: src/pages/settlement/settlement-messages.ts
+msgid "Each Budgero user can take part only once."
+msgstr "Each Budgero user can take part only once."
+
 #: src/pages/settings/BudgetSettingsPage.tsx
 msgid "Each category group on the Planning page shows its share of everything assigned in the selected month, next to its allocated total."
 msgstr "Each category group on the Planning page shows its share of everything assigned in the selected month, next to its allocated total."
@@ -8642,6 +9061,10 @@ msgstr "Each category group on the Planning page shows its share of everything a
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Each category is an envelope: money you put in it is kept for that one job. Group them by needs, wants and savings."
 msgstr "Each category is an envelope: money you put in it is kept for that one job. Group them by needs, wants and savings."
+
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Each device has its own key for one workspace. Revoke a key to disconnect the device at once."
+msgstr "Each device has its own key for one workspace. Revoke a key to disconnect the device at once."
 
 #: src/pages/reports/question-examples.ts
 msgid "Each month vs the same month last year"
@@ -8794,8 +9217,7 @@ msgstr "Edit Layout"
 msgid "Edit memo"
 msgstr "Edit memo"
 
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 msgid "Edit or delete your budget"
 msgstr "Edit or delete your budget"
 
@@ -8811,9 +9233,17 @@ msgstr "Edit Recurring Transaction"
 msgid "Edit result filter: {label}"
 msgstr "Edit result filter: {label}"
 
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Edit settlement terms"
+msgstr "Edit settlement terms"
+
 #: src/features/transactions/ui/desktop-table/SplitDetailsDialog.tsx
 msgid "Edit splits"
 msgstr "Edit splits"
+
+#: src/pages/settlement/components/SettlementTermsList.tsx
+msgid "Edit terms"
+msgstr "Edit terms"
 
 #: src/features/transactions/ui/desktop-table/TransactionRow.tsx
 msgid "Edit time"
@@ -8839,9 +9269,29 @@ msgstr "Education"
 msgid "Electricity"
 msgstr "Electricity"
 
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Eligible income"
+msgstr "Eligible income"
+
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Email preview"
+msgstr "Email preview"
+
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Email the changelog of a version to every user who has emails about new versions on. Each user gets a version once."
+msgstr "Email the changelog of a version to every user who has emails about new versions on. Each user gets a version once."
+
 #: src/pages/settings/subscription/SubscriptionPage.tsx
 msgid "Email:"
 msgstr "Email:"
+
+#: src/pages/settings/components/EmailSettingsCard.tsx
+msgid "Emails"
+msgstr "Emails"
+
+#: src/pages/settings/components/EmailSettingsCard.tsx
+msgid "Emails about new versions"
+msgstr "Emails about new versions"
 
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 #: src/pages/onboarding/onboarding-data.ts
@@ -8955,6 +9405,10 @@ msgstr "End of each period (today for the current one)."
 msgid "Ended"
 msgstr "Ended"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Ended (access ran out)"
+msgstr "Ended (access ran out)"
+
 #: src/pages/settings/push-api/PushApiPage.tsx
 msgid "Endpoint"
 msgstr "Endpoint"
@@ -9037,8 +9491,7 @@ msgstr "Enter a rate of 0% or more."
 msgid "Enter a transaction count from 1 to {0}"
 msgstr "Enter a transaction count from 1 to {0}"
 
-#: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
-#: src/pages/settings/recurring/RecurringTransactionsSection.tsx
+#: src/features/recurring/lib/recurring-submit.ts
 msgid "Enter a valid amount"
 msgstr "Enter a valid amount"
 
@@ -9046,8 +9499,7 @@ msgstr "Enter a valid amount"
 msgid "Enter a valid funding priority"
 msgstr "Enter a valid funding priority"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Enter account name"
 msgstr "Enter account name"
 
@@ -9178,6 +9630,10 @@ msgstr "Environment"
 msgid "Equal completion percentage"
 msgstr "Equal completion percentage"
 
+#: src/pages/settlement/settlement-messages.ts
+msgid "Equal split"
+msgstr "Equal split"
+
 #: src/features/subscription/api/useSubscription.ts
 #: src/pages/admin/admin-users/useAdminUsersState.ts
 #: src/shared/ui/calculator-cell/CalculatorInput.tsx
@@ -9274,6 +9730,18 @@ msgstr "Every month, like rent or groceries."
 msgid "Every month, until you change it"
 msgstr "Every month, until you change it"
 
+#: src/pages/settlement/settlement-messages.ts
+msgid "Every participant must be a Budgero user in this workspace."
+msgstr "Every participant must be a Budgero user in this workspace."
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "Every participant needs a name."
+msgstr "Every participant needs a name."
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "Every participant needs at least one personal account."
+msgstr "Every participant needs at least one personal account."
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Every scheduled occurrence that hasn't been entered yet, by due date."
 msgstr "Every scheduled occurrence that hasn't been entered yet, by due date."
@@ -9305,6 +9773,34 @@ msgstr "Everyday"
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Everyday checking"
 msgstr "Everyday checking"
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "Everyone carries a fixed percentage of the shared expenses."
+msgstr "Everyone carries a fixed percentage of the shared expenses."
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "Everyone carries the part of the shared expenses that matches their part of the income in the period."
+msgstr "Everyone carries the part of the shared expenses that matches their part of the income in the period."
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "Everyone carries the same part of the shared expenses."
+msgstr "Everyone carries the same part of the shared expenses."
+
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Everyone has paid their share. Nothing to settle."
+msgstr "Everyone has paid their share. Nothing to settle."
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Everyone in this workspace takes part. To add someone, invite them to the workspace first."
+msgstr "Everyone in this workspace takes part. To add someone, invite them to the workspace first."
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Everyone taking part needs their own Budgero login in this workspace, so they can enter and manage their own transactions. Invite the others first."
+msgstr "Everyone taking part needs their own Budgero login in this workspace, so they can enter and manage their own transactions. Invite the others first."
+
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+msgid "Everything is settled."
+msgstr "Everything is settled."
 
 #: src/pages/settings/components/DuplicateHintSettingsCard.tsx
 msgid "Exact (±0.01)"
@@ -9415,11 +9911,15 @@ msgstr "Expand details"
 msgid "Expand sidebar"
 msgstr "Expand sidebar"
 
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/features/transactions/ui/form/TransactionTypeSelector.tsx
 msgid "Expense"
 msgstr "Expense"
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Expenses in the shared categories paid from a participant's personal accounts count as paid by them. Income is what reaches their personal accounts in the income categories."
+msgstr "Expenses in the shared categories paid from a participant's personal accounts count as paid by them. Income is what reaches their personal accounts in the income categories."
 
 #: src/features/bank-sync/ui/EnableBankingBanksCard.tsx
 #: src/pages/warranties/components/StatusBadge.tsx
@@ -9576,6 +10076,7 @@ msgstr "Failed to clear queue: {0}"
 msgid "Failed to connect. Check your API key and endpoint."
 msgstr "Failed to connect. Check your API key and endpoint."
 
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
 #: src/pages/settings/push-api/usePushApiState.ts
 msgid "Failed to copy"
 msgstr "Failed to copy"
@@ -9713,6 +10214,10 @@ msgstr "Failed to import row"
 msgid "Failed to import transactions"
 msgstr "Failed to import transactions"
 
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Failed to load access keys. Please try again later."
+msgstr "Failed to load access keys. Please try again later."
+
 #: src/pages/explorer-page/hooks/useSchemaLoader.ts
 msgid "Failed to load database schema"
 msgstr "Failed to load database schema"
@@ -9728,6 +10233,10 @@ msgstr "Failed to load profile."
 #: src/pages/settings/push-api/PushApiPage.tsx
 msgid "Failed to load Push API settings. Please try again later."
 msgstr "Failed to load Push API settings. Please try again later."
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Failed to load revenue"
+msgstr "Failed to load revenue"
 
 #: src/pages/admin/SignupsSection.tsx
 msgid "Failed to load signups"
@@ -9818,6 +10327,11 @@ msgstr "Failed to restore database"
 #: src/features/subscription/api/useSubscription.ts
 msgid "Failed to resume subscription. Please try again."
 msgstr "Failed to resume subscription. Please try again."
+
+#. placeholder {0}: err.message
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Failed to revoke the access key: {0}"
+msgstr "Failed to revoke the access key: {0}"
 
 #. placeholder {0}: error.message
 #: src/pages/settings/push-api/usePushApiState.ts
@@ -9923,6 +10437,10 @@ msgstr "Failed to update plan. Please try again."
 msgid "Failed to write to clipboard. Please try again."
 msgstr "Failed to write to clipboard. Please try again."
 
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Fair share"
+msgstr "Fair share"
+
 #: src/features/budget-management/model/icon-options.ts
 msgid "Family"
 msgstr "Family"
@@ -9956,9 +10474,17 @@ msgstr "Feedback broadcast complete"
 msgid "Feedback broadcast failed"
 msgstr "Feedback broadcast failed"
 
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
+msgid "Fetching bank transactions…"
+msgstr "Fetching bank transactions…"
+
 #: src/features/transactions/ui/form/CurrencyConversionNotice.tsx
 msgid "Fetching exchange rate..."
 msgstr "Fetching exchange rate..."
+
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
+msgid "Fetching transactions from {provider}…"
+msgstr "Fetching transactions from {provider}…"
 
 #: src/features/reports/ui/notebook/ExpressionEditor.tsx
 msgid "field"
@@ -10034,8 +10560,8 @@ msgid "Find the IDs you need for API requests. Click any ID to copy it. Payees a
 msgstr "Find the IDs you need for API requests. Click any ID to copy it. Payees are referenced by name, not id."
 
 #: src/pages/admin/admin-users/UserSearchCard.tsx
-msgid "Find users by ID, email, or name"
-msgstr "Find users by ID, email, or name"
+#~ msgid "Find users by ID, email, or name"
+#~ msgstr "Find users by ID, email, or name"
 
 #: src/features/import/ui/steps/PreviewStep.tsx
 msgid "Finish"
@@ -10093,6 +10619,10 @@ msgstr "Fitness & Gym"
 msgid "Five levels (default)"
 msgstr "Five levels (default)"
 
+#: src/pages/settlement/settlement-messages.ts
+msgid "Fixed shares"
+msgstr "Fixed shares"
+
 #: src/features/rules/ui/rule-editor/RuleActionRow.tsx
 msgid "Flags"
 msgstr "Flags"
@@ -10120,6 +10650,11 @@ msgstr "Flow (Sankey)"
 #: src/features/reports/ui/notebook/viz/SankeyView.tsx
 msgid "Flow chart"
 msgstr "Flow chart"
+
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+msgctxt "settlement-paid-for"
+msgid "for"
+msgstr "for"
 
 #: src/features/bank-sync/ui/EnableBankingSetupCard.tsx
 msgid "For a Production app, use \"Activate by linking accounts\" and link every account you want to sync. Accounts you don't link there come back empty."
@@ -10191,6 +10726,11 @@ msgstr "Found {0} transactions<0>{1}% confidence</0>"
 msgid "Found <0>{0}</0>uncategorized transactions. The AI will analyze each transaction and suggest the best matching category."
 msgstr "Found <0>{0}</0>uncategorized transactions. The AI will analyze each transaction and suggest the best matching category."
 
+#: src/pages/admin/admin-users/UserDetailsDialog.tsx
+#: src/pages/admin/admin-users/UserTableRow.tsx
+msgid "Founding"
+msgstr "Founding"
+
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 #: src/pages/settings/subscription/useSubscriptionViewModel.ts
 #: src/shared/model/access.ts
@@ -10198,8 +10738,16 @@ msgid "Founding Member"
 msgstr "Founding Member"
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Founding Members"
-msgstr "Founding Members"
+msgid "Founding members"
+msgstr "Founding members"
+
+#: src/pages/admin/AdminDashboard.tsx
+#~ msgid "Founding Members"
+#~ msgstr "Founding Members"
+
+#: src/pages/admin/AdminDashboard.tsx
+msgid "Free access"
+msgstr "Free access"
 
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 #: src/pages/settings/subscription/useSubscriptionViewModel.ts
@@ -10241,12 +10789,19 @@ msgstr "Friend or colleague"
 
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/features/reports/ui/notebook/FilterEditor.tsx
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 #: src/pages/admin/StickinessAnalyticsSection.tsx
 #: src/pages/custom-dashboards/components/DashboardFilterBar.tsx
 #: src/pages/settings/CurrencySettingsPage.tsx
+#: src/pages/settlement/components/SettleUpDialog.tsx
 msgid "From"
 msgstr "From"
+
+#. placeholder {0}: formatShortDate(date)
+#: src/pages/settlement/components/SettlementTermsList.tsx
+msgid "From {0}"
+msgstr "From {0}"
 
 #. placeholder {0}: goalMonthLabel(currentMonth)
 #. placeholder {0}: goalMonthLabel(viewedMonth)
@@ -10285,6 +10840,10 @@ msgstr "From savings"
 #: src/pages/onboarding/onboarding-data.ts
 msgid "From the person who invited you"
 msgstr "From the person who invited you"
+
+#: src/pages/settlement/components/SettlementTermsList.tsx
+msgid "From the start"
+msgstr "From the start"
 
 #: src/features/transactions/ui/add-transaction/TransactionDetailsSection.tsx
 msgid "From your last transaction for \"{name}\""
@@ -10434,6 +10993,14 @@ msgstr "Give every coin a job, plan with goals, record what you spend, and look 
 #: src/features/reports/ui/notebook/ExpressionEditor.tsx
 msgid "Give it a name."
 msgstr "Give it a name."
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Give the Budgero command line tool or an AI assistant (MCP) access to this workspace."
+msgstr "Give the Budgero command line tool or an AI assistant (MCP) access to this workspace."
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Give the device a name."
+msgstr "Give the device a name."
 
 #: src/features/rules/ui/rule-editor/rule-editor.utils.ts
 msgid "Give your rule a name so you can recognise it later."
@@ -10640,6 +11207,7 @@ msgstr "Groceries"
 msgid "Groceries & Food"
 msgstr "Groceries & Food"
 
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 msgid "Group by"
 msgstr "Group by"
@@ -10698,6 +11266,10 @@ msgstr "Halfway there! Save {needed} more this month"
 msgid "Halve amount"
 msgstr "Halve amount"
 
+#: src/pages/settlement/components/SettlementTermsList.tsx
+msgid "has agreed"
+msgstr "has agreed"
+
 #: src/shared/lib/search-query-parser.ts
 msgid "Has label"
 msgstr "Has label"
@@ -10705,6 +11277,10 @@ msgstr "Has label"
 #: src/shared/lib/search-query-parser.ts
 msgid "Has memo"
 msgstr "Has memo"
+
+#: src/pages/settlement/components/SettlementTermsList.tsx
+msgid "has not agreed yet"
+msgstr "has not agreed yet"
 
 #: src/shared/lib/search-query-parser.ts
 msgid "Has payee"
@@ -10856,6 +11432,17 @@ msgstr "Horizon"
 msgid "Household"
 msgstr "Household"
 
+#: src/pages/settlement/components/SettleUpDialog.tsx
+#: src/pages/settlement/SettlementPage.tsx
+#: src/pages/settlement/useSettleUp.ts
+#: src/shared/model/nav-registry.ts
+msgid "Household settlement"
+msgstr "Household settlement"
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "How are shared expenses split?"
+msgstr "How are shared expenses split?"
+
 #: src/pages/onboarding/onboarding-data.ts
 msgid "How are you starting?"
 msgstr "How are you starting?"
@@ -10958,6 +11545,10 @@ msgstr "How would you like to get started?"
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Hypermarket"
 msgstr "Hypermarket"
+
+#: src/pages/settlement/components/SettlementTermsList.tsx
+msgid "I agree to these terms"
+msgstr "I agree to these terms"
 
 #: src/features/transactions/ui/form/CurrencyConversionNotice.tsx
 msgid "ℹ️ Offline or unauthorized – conversions will use cached or manual rates."
@@ -11141,6 +11732,14 @@ msgstr "Imported budget saved"
 msgid "Imported budget saved with warnings"
 msgstr "Imported budget saved with warnings"
 
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
+msgid "Importing {accountName}…"
+msgstr "Importing {accountName}…"
+
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
+msgid "Importing bank transactions…"
+msgstr "Importing bank transactions…"
+
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 msgid "Importing from YNAB"
 msgstr "Importing from YNAB"
@@ -11255,7 +11854,7 @@ msgstr "Include your API token in the Authorization header:"
 msgid "Includes occurrences already posted or skipped."
 msgstr "Includes occurrences already posted or skipped."
 
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 #: src/features/budget-management/model/icon-options.ts
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 #: src/features/budgeting/ui/ReadyToAssignHelpPopover.tsx
@@ -11265,6 +11864,7 @@ msgstr "Includes occurrences already posted or skipped."
 #: src/pages/analytics/reports/FlowReport.tsx
 #: src/pages/analytics/reports/ScenarioReport.tsx
 #: src/pages/settings/recurring/components/RecurringKindBadge.tsx
+#: src/pages/settlement/components/SettlementSummary.tsx
 #: src/widgets/dashboard/CashflowTrendCard.tsx
 msgid "Income"
 msgstr "Income"
@@ -11280,6 +11880,10 @@ msgstr "Income against spending, month by month."
 #: src/features/budgeting/ui/ReadyToAssignHelpPopover.tsx
 msgid "Income and assignments accumulate across all time, so this figure is the same in every month."
 msgstr "Income and assignments accumulate across all time, so this figure is the same in every month."
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Income categories"
+msgstr "Income categories"
 
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Income category"
@@ -11313,6 +11917,10 @@ msgstr "Income flowing into groups and categories"
 msgid "Income minus spending"
 msgstr "Income minus spending"
 
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
+msgid "Income or expense, typed first into the amount"
+msgstr "Income or expense, typed first into the amount"
+
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Income this month"
 msgstr "Income this month"
@@ -11322,8 +11930,8 @@ msgid "Income to spending flow"
 msgstr "Income to spending flow"
 
 #: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
-msgid "Income vs expense trend"
-msgstr "Income vs expense trend"
+#~ msgid "Income vs expense trend"
+#~ msgstr "Income vs expense trend"
 
 #: src/pages/analytics/prebuilt-question.ts
 #: src/pages/reports/question-examples.ts
@@ -11388,7 +11996,7 @@ msgstr "Inflows minus outflows."
 msgid "Inflows to income categories"
 msgstr "Inflows to income categories"
 
-#: src/shared/mutations/op-code-registry/domains/accounts.ts
+#: ../ops/src/op-code-registry/domains/accounts.ts
 msgid "Initial Balance"
 msgstr "Initial Balance"
 
@@ -11765,12 +12373,16 @@ msgid "Keep cached rates for"
 msgstr "Keep cached rates for"
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Keep Clerk users aligned with Budgero."
-msgstr "Keep Clerk users aligned with Budgero."
+#~ msgid "Keep Clerk users aligned with Budgero."
+#~ msgstr "Keep Clerk users aligned with Budgero."
 
 #: src/features/transactions/ui/TransactionsBatchToolbar.tsx
 msgid "Keep current labels"
 msgstr "Keep current labels"
+
+#: src/features/transactions/ui/add-transaction/AddTransactionForm.tsx
+msgid "Keep editing"
+msgstr "Keep editing"
 
 #: src/features/first-steps/ui/FirstStepsCard.tsx
 msgid "Keep going until Ready to Assign shows 0. Then every coin has a job."
@@ -11890,6 +12502,10 @@ msgstr "Labels will be removed from the selected transactions."
 msgid "Landlord"
 msgstr "Landlord"
 
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Laptop"
+msgstr "Laptop"
+
 #: src/pages/settings/AppearancePage.tsx
 msgctxt "text size"
 msgid "Large"
@@ -11988,6 +12604,13 @@ msgstr "Last Mutation"
 msgid "Last occurrence on or before"
 msgstr "Last occurrence on or before"
 
+#. placeholder {0}: run.sent
+#. placeholder {1}: run.skipped
+#. placeholder {2}: run.failed
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Last run: {0} sent, {1} skipped, {2} failed"
+msgstr "Last run: {0} sent, {1} skipped, {2} failed"
+
 #. placeholder {0}: feedbackResult.sent ?? 0
 #. placeholder {1}: feedbackResult.failed ?? 0
 #: src/pages/admin/AdminDashboard.tsx
@@ -12057,8 +12680,8 @@ msgid "Latest updates"
 msgstr "Latest updates"
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Latest user actions"
-msgstr "Latest user actions"
+#~ msgid "Latest user actions"
+#~ msgstr "Latest user actions"
 
 #: src/pages/admin/SelfHostAdminDashboard.tsx
 msgid "Latest users created on this deployment."
@@ -12157,8 +12780,7 @@ msgstr "Let’s begin →"
 msgid "Liabilities"
 msgstr "Liabilities"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Liability details"
 msgstr "Liability details"
 
@@ -12247,13 +12869,13 @@ msgstr "Links, pending reviews and the stored Enable Banking key are removed. Im
 msgid "List all tables"
 msgstr "List all tables"
 
-#: src/pages/admin/admin-users/user-details/BillingTab.tsx
-msgid "Live LemonSqueezy plan details with recent invoice history."
-msgstr "Live LemonSqueezy plan details with recent invoice history."
-
 #: src/pages/admin/sql-explorer/QueryCard.tsx
 msgid "Live Mode"
 msgstr "Live Mode"
+
+#: src/pages/admin/admin-users/user-details/BillingTab.tsx
+msgid "Live plan details from the payment provider with recent invoice history."
+msgstr "Live plan details from the payment provider with recent invoice history."
 
 #: src/pages/admin/admin-users/UserDetailsDialog.tsx
 msgid "Live SaaS account details across activity, mutations, workspaces, and billing."
@@ -12292,7 +12914,6 @@ msgstr "Loading account information..."
 msgid "Loading accounts from {provider}…"
 msgstr "Loading accounts from {provider}…"
 
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/features/transactions/ui/form/AccountSelect.tsx
 msgid "Loading accounts..."
 msgstr "Loading accounts..."
@@ -12397,12 +13018,14 @@ msgstr "Loading warranties..."
 #: src/features/analytics/ui/SpendingOverviewContent.tsx
 #: src/features/transactions/ui/cells/AccountSelectCell.tsx
 #: src/pages/admin/admin-users/UsersTable.tsx
+#: src/pages/admin/ReleaseEmailSection.tsx
 msgid "Loading..."
 msgstr "Loading..."
 
 #: src/features/budget-planning/ui/CCPaymentActivityDialog.tsx
 #: src/features/budget-sharing/ui/WorkspaceSharingPanel.tsx
 #: src/features/snapshot-history/ui/SnapshotHistoryList.tsx
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 #: src/pages/admin/StickinessAnalyticsSection.tsx
 #: src/pages/custom-dashboards/components/WidgetCard.tsx
@@ -12499,6 +13122,10 @@ msgstr "Made with a newer notebook. Saving these SQL changes replaces the notebo
 msgid "Make a few envelopes"
 msgstr "Make a few envelopes"
 
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Make a new code"
+msgstr "Make a new code"
+
 #: src/pages/admin/admin-users/ActionDialog.tsx
 msgid "Make Administrator"
 msgstr "Make Administrator"
@@ -12528,8 +13155,7 @@ msgstr "Manage automations<0/>"
 msgid "Manage budget"
 msgstr "Manage budget"
 
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 msgid "Manage Budget"
 msgstr "Manage Budget"
 
@@ -12553,9 +13179,17 @@ msgstr "Manage local accounts, passwords, and data."
 msgid "Manage Payees"
 msgstr "Manage Payees"
 
-#: src/pages/admin/admin-users/AdminUsersHeader.tsx
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Manage subscription"
+msgstr "Manage subscription"
+
+#: src/pages/admin/admin-users/AdminUsers.tsx
 msgid "Manage user accounts and access levels"
 msgstr "Manage user accounts and access levels"
+
+#: src/pages/admin/AdminDashboard.tsx
+msgid "Manage users"
+msgstr "Manage users"
 
 #: src/pages/admin/SelfHostAdminDashboard.tsx
 msgid "Manage Users"
@@ -12619,6 +13253,10 @@ msgstr "Mark ready"
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Mark ready posts it on its due date, Post now posts it today, and Skip leaves this one out. You find them on each upcoming one here and in the register."
 msgstr "Mark ready posts it on its due date, Post now posts it today, and Skip leaves this one out. You find them on each upcoming one here and in the register."
+
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "Mark the transfers with the label \"Household settlement\""
+msgstr "Mark the transfers with the label \"Household settlement\""
 
 #: src/features/transactions/ui/TransactionsBatchToolbar.tsx
 msgid "Mark uncleared"
@@ -12777,6 +13415,7 @@ msgstr "Membership records"
 #: src/features/transactions/ui/mobile-transaction-card/TransactionCardDetails.tsx
 #: src/features/transactions/ui/MobileTransactionSortControl.tsx
 #: src/features/transactions/ui/TransactionColumnsMenu.tsx
+#: src/pages/settlement/components/SettleUpDialog.tsx
 msgid "Memo"
 msgstr "Memo"
 
@@ -12818,8 +13457,7 @@ msgstr "Metrics"
 msgid "Microphone permission denied. Please allow microphone access."
 msgstr "Microphone permission denied. Please allow microphone access."
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Min. Monthly Payment (calculated)"
 msgstr "Min. Monthly Payment (calculated)"
 
@@ -12944,8 +13582,8 @@ msgid "Money you can still assign to categories. Positive means funds to allocat
 msgstr "Money you can still assign to categories. Positive means funds to allocate; negative means you've over-budgeted."
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Monitor and manage your Budgero platform"
-msgstr "Monitor and manage your Budgero platform"
+#~ msgid "Monitor and manage your Budgero platform"
+#~ msgstr "Monitor and manage your Budgero platform"
 
 #: src/pages/admin/SelfHostAdminDashboard.tsx
 msgid "Monitor your private Budgero deployment and act on user accounts."
@@ -12958,10 +13596,12 @@ msgstr "Monochrome budgeting workspace with parchment canvas and red/green utili
 #: src/features/budget-management/ui/create-budget-form/YnabImportStatus.tsx
 #: src/features/budget-planning/ui/category-row/CCUnderfundedDetails.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 #: src/pages/analytics/reports/InOutReport.tsx
 #: src/pages/analytics/reports/ScenarioReport.tsx
 #: src/pages/analytics/reports/WealthReport.tsx
+#: src/pages/settlement/components/SettlementPeriodPicker.tsx
 msgid "Month"
 msgstr "Month"
 
@@ -12980,12 +13620,13 @@ msgid "Month to date"
 msgstr "Month to date"
 
 #: src/features/goal-management/lib/goal-cycle-label.ts
+#: src/pages/admin/RecentActivityCard.tsx
 msgid "monthly"
 msgstr "monthly"
 
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/features/transactions/ui/add-transaction/recurring-form.ts
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/StickinessAnalyticsSection.tsx
 #: src/pages/settings/BudgetSettingsPage.tsx
 #: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
@@ -13033,6 +13674,10 @@ msgstr "Monthly Pace"
 msgid "Monthly payment"
 msgstr "Monthly payment"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Monthly plans plus yearly plans ÷ 12, at the end of each period"
+msgstr "Monthly plans plus yearly plans ÷ 12, at the end of each period"
+
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Monthly Savings Goal"
 msgstr "Monthly Savings Goal"
@@ -13053,6 +13698,10 @@ msgstr "Monthly trend"
 #: src/features/goal-management/ui/GoalForm.tsx
 msgid "months"
 msgstr "months"
+
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+msgid "Months"
+msgstr "Months"
 
 #. placeholder {0}: goalMonthLabel(currentMonth)
 #: src/features/goal-management/ui/GoalSection.tsx
@@ -13107,14 +13756,18 @@ msgstr "More actions for {0}"
 msgid "More chart types"
 msgstr "More chart types"
 
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "More than the open balance by {difference}"
+msgstr "More than the open balance by {difference}"
+
 #: src/entities/account/model/accountTypes.ts
 #: src/features/page-guides/ui/guide-visuals.tsx
 msgid "Mortgage"
 msgstr "Mortgage"
 
 #: src/pages/admin/admin-users/user-details/BillingTab.tsx
-msgid "Most recent LemonSqueezy invoices, capped at ten records."
-msgstr "Most recent LemonSqueezy invoices, capped at ten records."
+msgid "Most recent invoices, capped at ten records."
+msgstr "Most recent invoices, capped at ten records."
 
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Most used category"
@@ -13182,6 +13835,15 @@ msgstr "Moving average ({window} periods)"
 #: src/features/account-management/ui/DevSimulateRateMoveButton.tsx
 msgid "Moving rates…"
 msgstr "Moving rates…"
+
+#: src/pages/admin/AdminDashboard.tsx
+#: src/pages/admin/RevenueSection.tsx
+msgid "MRR"
+msgstr "MRR"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "MRR over time"
+msgstr "MRR over time"
 
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
 msgid "Multi-Month Budget View"
@@ -13313,8 +13975,12 @@ msgid "NEED A DIFFERENT CURRENCY?"
 msgstr "NEED A DIFFERENT CURRENCY?"
 
 #: src/features/import/ui/steps/UploadStep.tsx
-msgid "Need a template? <0>Spreadsheet template (.xlsx)</0> · <1>CSV template</1>"
-msgstr "Need a template? <0>Spreadsheet template (.xlsx)</0> · <1>CSV template</1>"
+msgid "Need a template? <0>CSV template</0>"
+msgstr "Need a template? <0>CSV template</0>"
+
+#: src/features/import/ui/steps/UploadStep.tsx
+#~ msgid "Need a template? <0>Spreadsheet template (.xlsx)</0> · <1>CSV template</1>"
+#~ msgstr "Need a template? <0>Spreadsheet template (.xlsx)</0> · <1>CSV template</1>"
 
 #: src/pages/auth/AuthPage.tsx
 msgid "Need an account? <0>Sign up</0>"
@@ -13389,7 +14055,6 @@ msgstr "Needs two groupings that aren’t dates, like Category group and Categor
 msgid "Needs two metrics and one grouping."
 msgstr "Needs two metrics and one grouping."
 
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
 #: src/pages/analytics/reports/InOutReport.tsx
 #: src/widgets/dashboard/CashflowTrendCard.tsx
@@ -13441,7 +14106,6 @@ msgstr "net stays positive for 50 years"
 msgid "Net total: <0>{0}{1}</0> / {2}{3}"
 msgstr "Net total: <0>{0}{1}</0> / {2}{3}"
 
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/pages/analytics/reports/WealthReport.tsx
 msgid "Net worth"
 msgstr "Net worth"
@@ -13480,6 +14144,7 @@ msgstr "Net worth performance"
 #: src/features/goal-management/ui/GoalForm.tsx
 #: src/features/transactions/ui/add-transaction/RecurringOptionsSection.tsx
 #: src/pages/analytics/reports/ScenarioReport.tsx
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
 #: src/pages/settings/automation-rules/RuleRow.tsx
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "Never"
@@ -13492,6 +14157,7 @@ msgstr "Never share this key publicly"
 #: src/features/budget-management/ui/CreateBudgetForm.tsx
 #: src/features/import/ui/steps/PreviewStep.tsx
 #: src/features/page-guides/ui/guide-visuals.tsx
+#: src/pages/admin/RevenueSection.tsx
 msgid "New"
 msgstr "New"
 
@@ -13507,9 +14173,17 @@ msgstr "New account in {newCurrency}"
 msgid "New account name for {source}"
 msgstr "New account name for {source}"
 
+#: src/pages/admin/SignupsSection.tsx
+msgid "New accounts per day, week or month"
+msgstr "New accounts per day, week or month"
+
 #: src/features/rules/ui/rule-editor/RuleActionRow.tsx
 msgid "New amount"
 msgstr "New amount"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "New and cancelled subscriptions"
+msgstr "New and cancelled subscriptions"
 
 #: src/features/rules/ui/rule-editor/useRuleEditorState.ts
 msgid "New automation rule"
@@ -13601,9 +14275,17 @@ msgstr "New SQL query"
 msgid "New SQL question"
 msgstr "New SQL question"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "New subscriptions"
+msgstr "New subscriptions"
+
 #: src/pages/onboarding/steps/StartModeStep.tsx
 msgid "New to zero-based budgeting, or starting clean."
 msgstr "New to zero-based budgeting, or starting clean."
+
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "New version email"
+msgstr "New version email"
 
 #: src/pages/settings/AppearancePage.tsx
 msgid "Newest entry first, or by amount: outflows first, then inflows, largest first. Handy when clearing a busy day."
@@ -13649,6 +14331,7 @@ msgid "Next date"
 msgstr "Next date"
 
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
+#: src/pages/settlement/components/SettlementPeriodPicker.tsx
 #: src/shared/lib/search-query-parser.ts
 msgid "Next month"
 msgstr "Next month"
@@ -13672,7 +14355,6 @@ msgstr "Next:"
 msgid "Next<0/>"
 msgstr "Next<0/>"
 
-#: src/features/transactions/ui/desktop-table/TransactionTableFooter.tsx
 #: src/features/transactions/ui/MobileTransactionList.tsx
 msgid "Next<0><1/></0>"
 msgstr "Next<0><1/></0>"
@@ -13706,8 +14388,8 @@ msgstr "No account activity in this period."
 msgid "No accounts found"
 msgstr "No accounts found"
 
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/pages/analytics/components/AnalyticsFilterBar.tsx
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
 msgid "No accounts found."
 msgstr "No accounts found."
 
@@ -13749,6 +14431,10 @@ msgstr "No active subscription"
 #: src/pages/admin/StickinessAnalyticsSection.tsx
 msgid "No activity in the selected window."
 msgstr "No activity in the selected window."
+
+#: src/pages/admin/RecentActivityCard.tsx
+msgid "No activity yet. It fills as people sign up and pay."
+msgstr "No activity yet. It fills as people sign up and pay."
 
 #: src/features/import/lib/import-display-text.ts
 msgid "No amount column mapped"
@@ -13851,6 +14537,7 @@ msgid "No categories found!"
 msgstr "No categories found!"
 
 #: src/pages/analytics/components/AnalyticsFilterBar.tsx
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
 msgid "No categories found."
 msgstr "No categories found."
 
@@ -13953,6 +14640,14 @@ msgstr "No date found — using today"
 msgid "No description"
 msgstr "No description"
 
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "No devices are connected."
+msgstr "No devices are connected."
+
+#: src/pages/admin/components/admin-ui.tsx
+msgid "no earlier data"
+msgstr "no earlier data"
+
 #: src/features/goal-management/ui/GoalSection.tsx
 msgid "No earlier month has its own goal, so it is removed from every month. You can undo this."
 msgstr "No earlier month has its own goal, so it is removed from every month. You can undo this."
@@ -13964,6 +14659,10 @@ msgstr "No earlier period to compare with."
 #: src/features/snapshot-history/ui/SnapshotHistoryList.tsx
 msgid "No earlier versions yet. One is kept each time this workspace syncs."
 msgstr "No earlier versions yet. One is kept each time this workspace syncs."
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "No eligible income was found for part of this period, so the shared expenses there are split equally."
+msgstr "No eligible income was found for part of this period, so the shared expenses there are split equally."
 
 #: src/pages/settings/CurrencySettingsPage.tsx
 msgid "No end date"
@@ -14037,8 +14736,8 @@ msgid "No inactive users for this period."
 msgstr "No inactive users for this period."
 
 #: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
-msgid "No income or expense activity for the selected range."
-msgstr "No income or expense activity for the selected range."
+#~ msgid "No income or expense activity for the selected range."
+#~ msgstr "No income or expense activity for the selected range."
 
 #: src/pages/analytics/reports/InOutReport.tsx
 msgid "No income or spending in this period."
@@ -14138,8 +14837,8 @@ msgid "No money came in or went out in this period."
 msgstr "No money came in or went out in this period."
 
 #: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
-msgid "No on-budget accounts"
-msgstr "No on-budget accounts"
+#~ msgid "No on-budget accounts"
+#~ msgstr "No on-budget accounts"
 
 #: src/features/budget-planning/ui/category-row/CCPaymentCoverPopover.tsx
 msgid "No on-budget checking/savings accounts available to pay from."
@@ -14188,6 +14887,10 @@ msgstr "No payees found."
 msgid "No payees yet"
 msgstr "No payees yet"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "No payment history yet. It fills within an hour of the server starting."
+msgstr "No payment history yet. It fills within an hour of the server starting."
+
 #: src/features/budget-planning/ui/CCPaymentActivityDialog.tsx
 msgid "No payments to this card yet this month."
 msgstr "No payments to this card yet this month."
@@ -14203,6 +14906,10 @@ msgstr "No pending mutations to process"
 #: src/pages/reports/ReportsHomePage.tsx
 msgid "No prebuilt report matches your search."
 msgstr "No prebuilt report matches your search."
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "No provider data yet."
+msgstr "No provider data yet."
 
 #: src/pages/admin/sql-explorer/useSqlExplorerState.ts
 msgid "No query"
@@ -14222,8 +14929,8 @@ msgid "No question matches."
 msgstr "No question matches."
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "No recent activity"
-msgstr "No recent activity"
+#~ msgid "No recent activity"
+#~ msgstr "No recent activity"
 
 #: src/features/rules/ui/RuleHistoryDrawer.tsx
 msgid "No recorded changes for this run."
@@ -14396,6 +15103,14 @@ msgstr "No workspace available"
 msgid "No workspace found to export."
 msgstr "No workspace found to export."
 
+#: src/pages/settings/DataManagementPage.tsx
+msgid "No workspace is open. Open your budget first, then export it from here."
+msgstr "No workspace is open. Open your budget first, then export it from here."
+
+#: src/pages/settings/DataManagementPage.tsx
+msgid "No workspace is open. Open your budget first, then restore into it from here."
+msgstr "No workspace is open. Open your budget first, then restore into it from here."
+
 #: src/pages/settings/WorkspaceSettingsPage.tsx
 msgid "No workspaces yet. Use the button above to create your first workspace."
 msgstr "No workspaces yet. Use the button above to create your first workspace."
@@ -14406,9 +15121,14 @@ msgstr "No workspaces yet. Use the button above to create your first workspace."
 #: src/features/reports/ui/notebook/viz/ChartSettings.tsx
 #: src/features/reports/ui/SaveReportDialog.tsx
 #: src/features/sync-diagnostics/ui/SyncOverviewCards.tsx
+#: src/pages/settlement/components/SettlementMultiSelect.tsx
 #: src/pages/warranties/components/WarrantyFormDialog.tsx
 msgid "None"
 msgstr "None"
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "None selected"
+msgstr "None selected"
 
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Noodle bar"
@@ -14417,6 +15137,10 @@ msgstr "Noodle bar"
 #: src/shared/lib/search-query-parser.ts
 msgid "Not {label}"
 msgstr "Not {label}"
+
+#: src/features/transactions/ui/form/DatePickerQuick.tsx
+msgid "Not a date. Try a day like 24, or +1 for tomorrow."
+msgstr "Not a date. Try a day like 24, or +1 for tomorrow."
 
 #: src/features/transactions/ui/form/DuplicateTransactionHint.tsx
 msgid "Not a duplicate"
@@ -14450,6 +15174,10 @@ msgstr "Not deleted"
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Not empty"
 msgstr "Not empty"
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Not everyone has agreed to the terms for all of this period yet. Those parts are left out until everyone taking part has agreed."
+msgstr "Not everyone has agreed to the terms for all of this period yet. Those parts are left out until everyone taking part has agreed."
 
 #: src/pages/custom-dashboards/components/WidgetCard.tsx
 msgid "Not filtered"
@@ -14507,6 +15235,10 @@ msgstr "Note"
 msgid "Notes"
 msgstr "Notes"
 
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Nothing in this period."
+msgstr "Nothing in this period."
+
 #: src/features/bank-sync/ui/BankReviewDialog.tsx
 msgid "Nothing left to review."
 msgstr "Nothing left to review."
@@ -14514,6 +15246,10 @@ msgstr "Nothing left to review."
 #: src/features/import/ui/steps/PreviewStep.tsx
 msgid "Nothing new to import."
 msgstr "Nothing new to import."
+
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+msgid "Nothing settled yet."
+msgstr "Nothing settled yet."
 
 #: src/features/budgeting/ui/BudgetContextPanel.tsx
 msgid "Nothing to apply — no assignments last month."
@@ -14537,6 +15273,10 @@ msgstr "Nothing to chart for these rows."
 #: src/features/reports/ui/notebook/DrillMenu.tsx
 msgid "Nothing to explore for this value."
 msgstr "Nothing to explore for this value."
+
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Nothing to settle until everyone taking part has agreed to the terms."
+msgstr "Nothing to settle until everyone taking part has agreed to the terms."
 
 #: src/widgets/dashboard/UpcomingTransactionsCard.tsx
 msgid "Nothing upcoming. Recurring charges and transactions dated in the next {ONE_OFF_LOOKAHEAD_MONTHS} months appear here."
@@ -14739,6 +15479,10 @@ msgstr "On track — {needed} still needed over {monthsMore} more months."
 msgid "On track — {needed} still needed over 1 more month."
 msgstr "On track — {needed} still needed over 1 more month."
 
+#: src/pages/admin/AdminDashboard.tsx
+msgid "On trial"
+msgstr "On trial"
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "On-budget account"
 msgstr "On-budget account"
@@ -14763,6 +15507,10 @@ msgstr "One lowercase letter"
 msgid "One number"
 msgstr "One number"
 
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "One of the accounts is in another currency. Record this payment in the transaction dialog, where the exchange rate can be set."
+msgstr "One of the accounts is in another currency. Record this payment in the transaction dialog, where the exchange rate can be set."
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "One row per payee: how often and how much, transfers left out."
 msgstr "One row per payee: how often and how much, transfers left out."
@@ -14780,6 +15528,14 @@ msgstr "One subscription, up to 5 people"
 #: src/pages/settings/automation-rules/RuleRow.tsx
 msgid "One time"
 msgstr "One time"
+
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "One transfer for everything"
+msgstr "One transfer for everything"
+
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "One transfer per item paid for {from}, then one for the rest"
+msgstr "One transfer per item paid for {from}, then one for the rest"
 
 #: src/app/startup/screens.tsx
 msgid "One uppercase letter"
@@ -14850,6 +15606,10 @@ msgstr "Only the most recent change can be undone. Undo the newer changes first.
 msgid "Only the workspace owner can restore a Budgero Core backup into this workspace."
 msgstr "Only the workspace owner can restore a Budgero Core backup into this workspace."
 
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Only these expenses are shared; everything else stays personal."
+msgstr "Only these expenses are shared; everything else stays personal."
+
 #: src/features/budget-sharing/ui/WorkspaceSharingPanel.tsx
 msgid "Only workspace owners can create new invites. Ask an owner to share access with teammates."
 msgstr "Only workspace owners can create new invites. Ask an owner to share access with teammates."
@@ -14859,6 +15619,11 @@ msgid "Only you can read your budget"
 msgstr "Only you can read your budget"
 
 #: src/pages/admin/admin-users/user-details/BillingTab.tsx
+msgid "Open"
+msgstr "Open"
+
+#: src/pages/settlement/settlement-messages.ts
+msgctxt "settlement-status"
 msgid "Open"
 msgstr "Open"
 
@@ -14882,6 +15647,10 @@ msgstr "Open <0>workspace settings</0> to review locked workspaces and any share
 msgid "Open <0>workspace settings</0> to see which shared workspaces are locked."
 msgstr "Open <0>workspace settings</0> to see which shared workspaces are locked."
 
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Open a budget first."
+msgstr "Open a budget first."
+
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Open an account, choose Reconcile and enter the balance your bank shows. Budgero compares it with your cleared balance, can add an adjustment for any difference, and locks the cleared transactions."
 msgstr "Open an account, choose Reconcile and enter the balance your bank shows. Budgero compares it with your cleared balance, can add an adjustment for any difference, and locks the cleared transactions."
@@ -14890,9 +15659,21 @@ msgstr "Open an account, choose Reconcile and enter the balance your bank shows.
 msgid "Open as question"
 msgstr "Open as question"
 
+#: src/pages/settlement/components/SettlementPeriodPicker.tsx
+msgid "Open balance"
+msgstr "Open balance"
+
+#: src/pages/PaddleCheckoutPage.tsx
+#~ msgid "Open Budgero"
+#~ msgstr "Open Budgero"
+
 #: src/features/first-steps/ui/FirstStepsCard.tsx
 msgid "Open Budgero tomorrow and record yesterday’s spending."
 msgstr "Open Budgero tomorrow and record yesterday’s spending."
+
+#: src/features/transactions/ui/form/DatePickerQuick.tsx
+msgid "Open calendar"
+msgstr "Open calendar"
 
 #: src/features/chat/ui/ChatBubble.tsx
 msgid "Open chat assistant"
@@ -14926,6 +15707,14 @@ msgstr "Open my budget →"
 msgid "Open schema sidebar"
 msgstr "Open schema sidebar"
 
+#: src/pages/settings/AboutPage.tsx
+msgid "Open Source"
+msgstr "Open Source"
+
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
+msgid "Open the calendar"
+msgstr "Open the calendar"
+
 #: src/pages/onboarding/OnboardingFlow.tsx
 msgid "Open the demo →"
 msgstr "Open the demo →"
@@ -14958,6 +15747,10 @@ msgstr "Open workspace settings to complete the invitation"
 msgid "Open YNAB Developer Settings<0/>"
 msgstr "Open YNAB Developer Settings<0/>"
 
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Open your budget"
+msgstr "Open your budget"
+
 #: src/features/budget-management/ui/create-budget-form/YnabExportGuide.tsx
 msgid "Open your budget in the {YNAB_WEB_APP_LINK} and go to <0>Plan Settings</0>"
 msgstr "Open your budget in the {YNAB_WEB_APP_LINK} and go to <0>Plan Settings</0>"
@@ -14973,6 +15766,10 @@ msgstr "Opening balance for this account."
 #: src/pages/settings/subscription/PlanSelection.tsx
 msgid "Opening checkout..."
 msgstr "Opening checkout..."
+
+#: src/pages/PaddleCheckoutPage.tsx
+#~ msgid "Opening secure checkout…"
+#~ msgstr "Opening secure checkout…"
 
 #: src/features/bank-sync/model/bank-auth-popup.ts
 msgid "Opening your bank…"
@@ -15066,8 +15863,7 @@ msgstr "Origin"
 msgid "Original amount"
 msgstr "Original amount"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Original Debt"
 msgstr "Original Debt"
 
@@ -15277,7 +16073,6 @@ msgstr "Page {0} of {pages}"
 
 #. placeholder {0}: currentPage + 1
 #. placeholder {0}: page + 1
-#: src/features/transactions/ui/desktop-table/TransactionTableFooter.tsx
 #: src/features/transactions/ui/MobileTransactionList.tsx
 #: src/pages/settings/AuditLogPage.tsx
 msgid "Page {0} of {totalPages}"
@@ -15294,10 +16089,31 @@ msgstr "Page {0}/{1}"
 msgid "Pages"
 msgstr "Pages"
 
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Paid"
+msgstr "Paid"
+
 #. placeholder {0}: formatAmount(Math.abs(item.available))
 #: src/features/budget-planning/ui/AvailableInfoPopover.tsx
 msgid "Paid {0} more than set aside"
 msgstr "Paid {0} more than set aside"
+
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+msgid "Paid by"
+msgstr "Paid by"
+
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Paid by others (owed in full)"
+msgstr "Paid by others (owed in full)"
+
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Paid for each other"
+msgstr "Paid for each other"
+
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Paid for others (back in full)"
+msgstr "Paid for others (back in full)"
 
 #: src/pages/accounts/components/AccountSummaryCards.tsx
 msgid "Paid off - congratulations!"
@@ -15306,6 +16122,10 @@ msgstr "Paid off - congratulations!"
 #: src/pages/accounts/AccountPage.tsx
 msgid "Paid off!"
 msgstr "Paid off!"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Paid so far"
+msgstr "Paid so far"
 
 #: src/features/account-management/ui/AddAccountDialog.tsx
 msgid "Paid So Far (optional)"
@@ -15316,8 +16136,12 @@ msgid "Paid So Far should be edited via transactions (inflows). Here you can adj
 msgstr "Paid So Far should be edited via transactions (inflows). Here you can adjust metadata like Original Debt, APR and dates."
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Paid Users"
-msgstr "Paid Users"
+#~ msgid "Paid Users"
+#~ msgstr "Paid Users"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Paid within 30 days"
+msgstr "Paid within 30 days"
 
 #: src/shared/lib/theme/presets.ts
 msgid "Paper"
@@ -15334,6 +16158,26 @@ msgstr "Part of this question couldn’t be opened"
 #: src/widgets/sync-status/ConnectivityStatus.tsx
 msgid "Partial"
 msgstr "Partial"
+
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Participant"
+msgstr "Participant"
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Participants"
+msgstr "Participants"
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "Partly settled"
+msgstr "Partly settled"
+
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+msgid "Partly settled in {partly}; nothing settled in full yet."
+msgstr "Partly settled in {partly}; nothing settled in full yet."
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Parts of this settlement could not be read, so it can't be changed here. Update Budgero on all devices."
+msgstr "Parts of this settlement could not be read, so it can't be changed here. Update Budgero on all devices."
 
 #: src/pages/admin/SelfHostAdminUsers.tsx
 #: src/pages/auth/AuthPage.tsx
@@ -15427,6 +16271,10 @@ msgstr "Payee"
 msgid "Payee (blank clears it)"
 msgstr "Payee (blank clears it)"
 
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+msgid "Payee / memo"
+msgstr "Payee / memo"
+
 #: src/pages/settings/PayeesPage.tsx
 msgid "Payee added"
 msgstr "Payee added"
@@ -15468,6 +16316,10 @@ msgstr "Payees"
 msgid "Payees ({count})"
 msgstr "Payees ({count})"
 
+#: src/pages/admin/AdminDashboard.tsx
+msgid "Paying subscribers"
+msgstr "Paying subscribers"
+
 #: src/pages/settings/push-api/PushApiPage.tsx
 msgid "Payload Format v2 (before encryption)"
 msgstr "Payload Format v2 (before encryption)"
@@ -15485,18 +16337,40 @@ msgstr "Payment category note: {0}"
 msgid "Payment Failed"
 msgstr "Payment Failed"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Payment history updated"
+msgstr "Payment history updated"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Payment history updated {lastSync}."
+msgstr "Payment history updated {lastSync}."
+
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "Payment method:"
 msgstr "Payment method:"
 
-#. placeholder {0}: portalMutation.isPending ? ( t`Preparing portal...` ) : ( <> <ExternalLink className="w-4 h-4" /> Open Lemon Squeezy portal </> )
+#. placeholder {0}: portalMutation.isPending ? ( t`Preparing portal...` ) : ( <> <ExternalLink className="w-4 h-4" /> Open billing portal </> )
 #: src/pages/settings/subscription/PlanSelection.tsx
-msgid "Payment methods, invoice downloads, and billing info updates are handled in your Lemon Squeezy customer portal. Click below to generate a secure, pre-signed session.<0>{0}</0>"
-msgstr "Payment methods, invoice downloads, and billing info updates are handled in your Lemon Squeezy customer portal. Click below to generate a secure, pre-signed session.<0>{0}</0>"
+msgid "Payment methods, invoice downloads, and billing info updates are handled in your billing portal. Click below to generate a secure, pre-signed session.<0>{0}</0>"
+msgstr "Payment methods, invoice downloads, and billing info updates are handled in your billing portal. Click below to generate a secure, pre-signed session.<0>{0}</0>"
 
 #: src/features/debt/ui/PayoffPlanSheet.tsx
 msgid "Payment Plan"
 msgstr "Payment Plan"
+
+#: src/pages/admin/admin-users/user-details/OverviewTab.tsx
+msgid "Payment Provider"
+msgstr "Payment Provider"
+
+#: src/features/subscription/api/useSubscription.ts
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+#~ msgid "Payment received. Activating your subscription…"
+#~ msgstr "Payment received. Activating your subscription…"
+
+#: src/features/subscription/api/useSubscription.ts
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+#~ msgid "Payment received. Activation is taking longer than usual; it will show up within a few minutes."
+#~ msgstr "Payment received. Activation is taking longer than usual; it will show up within a few minutes."
 
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "Payment Required"
@@ -15516,9 +16390,17 @@ msgstr "Payment too low to cover monthly interest. Increase payment above <0>{0}
 msgid "Payment:"
 msgstr "Payment:"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Payments"
+msgstr "Payments"
+
 #: src/features/budget-planning/ui/AvailableInfoPopover.tsx
 msgid "Payments made:"
 msgstr "Payments made:"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Payments, MRR, subscriptions and trial to paid"
+msgstr "Payments, MRR, subscriptions and trial to paid"
 
 #: src/features/debt/ui/PayoffSimulator.tsx
 #: src/features/debt/ui/PayoffSummaryGrid.tsx
@@ -15528,6 +16410,11 @@ msgstr "Payoff date"
 #: src/features/debt/ui/PayoffSimulator.tsx
 msgid "Payoff plan"
 msgstr "Payoff plan"
+
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgctxt "settlement-transfer"
+msgid "pays"
+msgstr "pays"
 
 #: src/pages/settings/push-api/QueueStatsPanel.tsx
 msgid "Pending"
@@ -15560,6 +16447,10 @@ msgstr "Per month historically"
 msgid "Percent"
 msgstr "Percent"
 
+#: src/pages/settlement/components/SettlementPeriodPicker.tsx
+msgid "Period"
+msgstr "Period"
+
 #: src/features/page-guides/ui/guide-visuals.tsx
 msgid "Periodic"
 msgstr "Periodic"
@@ -15583,6 +16474,10 @@ msgstr "Permanently delete {0}. This removes their memberships and owned spaces.
 msgid "Personal access tokens are only available in the YNAB web app, not the phone app. No token? Use EXPORT ZIP instead."
 msgstr "Personal access tokens are only available in the YNAB web app, not the phone app. No token? Use EXPORT ZIP instead."
 
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Personal accounts"
+msgstr "Personal accounts"
+
 #: src/app/startup/screens.tsx
 msgid "Personal Budget Space"
 msgstr "Personal Budget Space"
@@ -15590,6 +16485,10 @@ msgstr "Personal Budget Space"
 #: src/features/budget-management/model/icon-options.ts
 msgid "Personal Care"
 msgstr "Personal Care"
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Personal categories"
+msgstr "Personal categories"
 
 #: src/entities/account/model/accountTypes.ts
 msgid "Personal loans, auto loans, and installment debt"
@@ -15666,6 +16565,10 @@ msgstr "Pick a metric"
 msgid "Pick a metric…"
 msgstr "Pick a metric…"
 
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Pick a period to see the settlement."
+msgstr "Pick a period to see the settlement."
+
 #: src/pages/analytics/reports/ScenarioReport.tsx
 msgid "Pick a period with some history to project from."
 msgstr "Pick a period with some history to project from."
@@ -15687,6 +16590,7 @@ msgid "Pick a way to start"
 msgstr "Pick a way to start"
 
 #: src/features/import/ui/steps/configure/AccountsInFilePanel.tsx
+#: src/pages/settlement/components/SettleUpDialog.tsx
 msgid "Pick an account"
 msgstr "Pick an account"
 
@@ -15699,6 +16603,7 @@ msgid "Pick one to show only its transactions"
 msgstr "Pick one to show only its transactions"
 
 #: src/pages/analytics/components/AnalyticsFilterBar.tsx
+#: src/pages/settlement/components/SettlementPeriodPicker.tsx
 msgid "Pick range"
 msgstr "Pick range"
 
@@ -15722,8 +16627,11 @@ msgstr "Pick the date this rate starts."
 msgid "Pick the dates"
 msgstr "Pick the dates"
 
-#: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
-#: src/pages/settings/recurring/RecurringTransactionsSection.tsx
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
+msgid "Pick the entry and move on"
+msgstr "Pick the entry and move on"
+
+#: src/features/recurring/lib/recurring-submit.ts
 msgid "Pick two different accounts for a transfer"
 msgstr "Pick two different accounts for a transfer"
 
@@ -15926,8 +16834,7 @@ msgstr "Please select a valid database file (.db or .sqlite)"
 msgid "Please select an account"
 msgstr "Please select an account"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Please select an account type first"
 msgstr "Please select an account type first"
 
@@ -16112,6 +17019,11 @@ msgstr "Preview Import<0/>"
 msgid "Preview of your data:"
 msgstr "Preview of your data:"
 
+#. placeholder {0}: preview.subject
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Preview. Subject: {0}"
+msgstr "Preview. Subject: {0}"
+
 #: src/features/analytics/ui/SpendingOverviewContent.tsx
 #: src/features/import/ui/steps/PreviewStep.tsx
 #: src/features/reports/ui/notebook/question-labels.ts
@@ -16119,6 +17031,7 @@ msgid "Previous"
 msgstr "Previous"
 
 #: src/pages/budgeting/BudgetingPage.desktop.tsx
+#: src/pages/settlement/components/SettlementPeriodPicker.tsx
 msgid "Previous month"
 msgstr "Previous month"
 
@@ -16369,7 +17282,6 @@ msgstr "Quarter of year"
 msgid "quarterly"
 msgstr "quarterly"
 
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/features/transactions/ui/add-transaction/recurring-form.ts
 #: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
 msgid "Quarterly"
@@ -16419,6 +17331,10 @@ msgstr "Query name..."
 msgid "Query saved"
 msgstr "Query saved"
 
+#: src/pages/admin/AdminDashboard.tsx
+msgid "Query the database"
+msgstr "Query the database"
+
 #: src/app/layout/desktop-shell/useDesktopShellState.ts
 #: src/pages/custom-dashboards/components/AddToDashboardDialog.tsx
 #: src/pages/custom-dashboards/components/WidgetCard.tsx
@@ -16456,6 +17372,10 @@ msgstr "Question updated"
 msgid "Questions"
 msgstr "Questions"
 
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Questions? Write to us at <0>{CONTACT_EMAIL}</0>"
+msgstr "Questions? Write to us at <0>{CONTACT_EMAIL}</0>"
+
 #: src/pages/settings/push-api/QueueStatsPanel.tsx
 msgid "Queue Status"
 msgstr "Queue Status"
@@ -16469,7 +17389,6 @@ msgid "Queued changes will retry automatically."
 msgstr "Queued changes will retry automatically."
 
 #: src/features/budgeting/ui/BudgetContextPanel.tsx
-#: src/pages/admin/AdminDashboard.tsx
 #: src/widgets/command-palette/CommandPalette.tsx
 msgid "Quick Actions"
 msgstr "Quick Actions"
@@ -16497,6 +17416,10 @@ msgstr "Radar"
 #: src/features/reports/ui/notebook/viz/RadarView.tsx
 msgid "Radar chart"
 msgstr "Radar chart"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Range"
+msgstr "Range"
 
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/pages/settings/CurrencySettingsPage.tsx
@@ -16561,9 +17484,19 @@ msgstr "Re-download from server"
 msgid "Re-download from server?"
 msgstr "Re-download from server?"
 
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Read and write"
+msgstr "Read and write"
+
 #: src/features/page-guides/ui/PageGuideDialog.tsx
 msgid "Read more in the docs"
 msgstr "Read more in the docs"
+
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Read only"
+msgstr "Read only"
 
 #: src/features/reports/ui/notebook/ViewSqlDialog.tsx
 msgid "Read-only. Convert to SQL to edit it by hand; a converted question can’t go back to the notebook editor."
@@ -16672,13 +17605,21 @@ msgstr "Received in {0}"
 msgid "Received in {0} ({1})"
 msgstr "Received in {0} ({1})"
 
+#: src/pages/admin/RecentActivityCard.tsx
+msgid "Recent activity"
+msgstr "Recent activity"
+
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Recent Activity"
-msgstr "Recent Activity"
+#~ msgid "Recent Activity"
+#~ msgstr "Recent Activity"
 
 #: src/pages/admin/admin-users/user-details/OverviewTab.tsx
 msgid "Recent App Activity Snapshot"
 msgstr "Recent App Activity Snapshot"
+
+#: src/app/storage-full.ts
+msgid "Recent changes could not be saved on this device. Free up disk space, or remove other websites' data in your browser settings, then reload Budgero."
+msgstr "Recent changes could not be saved on this device. Free up disk space, or remove other websites' data in your browser settings, then reload Budgero."
 
 #: src/pages/admin/SelfHostAdminDashboard.tsx
 msgid "Recent Signups"
@@ -16699,6 +17640,7 @@ msgid "Recent users"
 msgstr "Recent users"
 
 #: src/features/reports/ui/notebook/viz/ChartTypePicker.tsx
+#: src/pages/settings/subscription/PlanSelection.tsx
 msgid "Recommended"
 msgstr "Recommended"
 
@@ -16742,6 +17684,10 @@ msgstr "Reconnect"
 msgid "Record something you spent today, or import a file from your bank."
 msgstr "Record something you spent today, or import a file from your bank."
 
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Record the payment as a transfer between your personal accounts. It counts as a settlement payment, so the open balance goes back to zero."
+msgstr "Record the payment as a transfer between your personal accounts. It counts as a settlement payment, so the open balance goes back to zero."
+
 #: src/pages/settings/recurring/RecurringTransactionsSection.tsx
 msgid "Recorded in {accountName}. You can review it in the Transactions view."
 msgstr "Recorded in {accountName}. You can review it in the Transactions view."
@@ -16778,9 +17724,8 @@ msgstr "Recurring schedule"
 msgid "Recurring transaction"
 msgstr "Recurring transaction"
 
+#: src/features/recurring/lib/recurring-submit.ts
 #: src/features/transactions/ui/add-transaction/AddTransactionForm.tsx
-#: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
-#: src/pages/settings/recurring/RecurringTransactionsSection.tsx
 msgid "Recurring transaction created"
 msgstr "Recurring transaction created"
 
@@ -16894,7 +17839,9 @@ msgstr "Reduction failed"
 
 #: src/features/reports/ui/notebook/QuestionResult.tsx
 #: src/features/sync-diagnostics/ui/SyncActions.tsx
+#: src/pages/admin/admin-users/AdminUsers.tsx
 #: src/pages/admin/admin-users/InactiveUsersCard.tsx
+#: src/pages/admin/AdminDashboard.tsx
 #: src/pages/admin/StickinessAnalyticsSection.tsx
 #: src/pages/custom-dashboards/components/WidgetCard.tsx
 msgid "Refresh"
@@ -16919,6 +17866,14 @@ msgstr "Refund"
 #: src/pages/auth/AuthPage.tsx
 msgid "Refund Policy"
 msgstr "Refund Policy"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Refunded"
+msgstr "Refunded"
+
+#: src/pages/admin/RecentActivityCard.tsx
+msgid "Refunded {amount}"
+msgstr "Refunded {amount}"
 
 #: src/pages/settings/push-api/RegenerateDialog.tsx
 msgid "Regenerate API Token?"
@@ -17013,6 +17968,7 @@ msgstr "Remote change (synced from another device)"
 #: src/features/bank-sync/ui/EnableBankingBanksCard.tsx
 #: src/features/settings/directory-manager/DirectoryManagerPage.tsx
 #: src/features/transactions/ui/mobile-transaction-card/TransactionCardDetails.tsx
+#: src/pages/settlement/SettlementPage.tsx
 msgid "Remove"
 msgstr "Remove"
 
@@ -17056,6 +18012,10 @@ msgstr "Remove action"
 msgid "Remove all filters"
 msgstr "Remove all filters"
 
+#: src/pages/settlement/components/SettlementTermsList.tsx
+msgid "Remove change"
+msgstr "Remove change"
+
 #: src/features/rules/ui/rule-editor/RuleConditionRow.tsx
 msgid "Remove condition"
 msgstr "Remove condition"
@@ -17089,6 +18049,10 @@ msgstr "Remove metric: {label}"
 #: src/pages/analytics/reports/ScenarioReport.tsx
 msgid "Remove one-off"
 msgstr "Remove one-off"
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Remove participant"
+msgstr "Remove participant"
 
 #: src/features/rules/ui/rule-editor/RuleActionRow.tsx
 #: src/features/rules/ui/RuleSummary.tsx
@@ -17132,6 +18096,10 @@ msgstr "Remove the limit"
 msgid "Remove the summary"
 msgstr "Remove the summary"
 
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Remove this change?"
+msgstr "Remove this change?"
+
 #: src/pages/settings/LabelsPage.tsx
 msgid "Remove this label?"
 msgstr "Remove this label?"
@@ -17139,6 +18107,10 @@ msgstr "Remove this label?"
 #: src/pages/settings/PayeesPage.tsx
 msgid "Remove this payee?"
 msgstr "Remove this payee?"
+
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "Remove transfer"
+msgstr "Remove transfer"
 
 #. placeholder {0}: result.transactionsRemoved
 #. placeholder {1}: result.accountsRemoved ? plural(result.accountsRemoved, { one: `, # account`, other: `, # accounts`, }) : ''
@@ -17168,6 +18140,14 @@ msgstr "Rename dashboard"
 #: src/pages/settings/WorkspaceSettingsPage.tsx
 msgid "Rename failed"
 msgstr "Rename failed"
+
+#: src/pages/admin/RecentActivityCard.tsx
+msgid "Renewal payment {amount}"
+msgstr "Renewal payment {amount}"
+
+#: src/pages/admin/AdminDashboard.tsx
+msgid "renewing"
+msgstr "renewing"
 
 #. placeholder {0}: formatShortDate(user.current_period_end)
 #: src/pages/admin/admin-users/admin-users.utils.tsx
@@ -17405,6 +18385,10 @@ msgstr "Restore this version?"
 msgid "Restored copy"
 msgstr "Restored copy"
 
+#: src/features/sync-diagnostics/ui/SyncOverviewCards.tsx
+msgid "Restored on another device"
+msgstr "Restored on another device"
+
 #: src/features/budget-management/ui/create-budget-form/RestoreBackupTab.tsx
 msgid "Restoring a Budgero backup replaces all data in this workspace. Use it right after setting up Budgero Cloud or when you're ready to move your offline database into sync."
 msgstr "Restoring a Budgero backup replaces all data in this workspace. Use it right after setting up Budgero Cloud or when you're ready to move your offline database into sync."
@@ -17488,6 +18472,22 @@ msgstr "Returned to categories:"
 msgid "Reveal Key"
 msgstr "Reveal Key"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Revenue"
+msgstr "Revenue"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Revenue after refunds"
+msgstr "Revenue after refunds"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Revenue in range"
+msgstr "Revenue in range"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Revenue per period"
+msgstr "Revenue per period"
+
 #. placeholder {0}: formatOpCode(pendingAction.entry.op)
 #: src/pages/settings/AuditLogPage.tsx
 msgid "Reverted: {0}"
@@ -17542,9 +18542,22 @@ msgstr "Review the results below. Failed rows can be retried by importing the fi
 msgid "Review workspace status"
 msgstr "Review workspace status"
 
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Revoke"
+msgstr "Revoke"
+
+#. placeholder {0}: key.name
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Revoke {0}"
+msgstr "Revoke {0}"
+
 #: src/pages/admin/admin-users/ActionDialog.tsx
 msgid "Revoke Access"
 msgstr "Revoke Access"
+
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Revoke access key?"
+msgstr "Revoke access key?"
 
 #: src/pages/settings/push-api/RevokeDialog.tsx
 msgid "Revoke API Token?"
@@ -17559,17 +18572,25 @@ msgstr "Revoke Token"
 msgid "Revoked access for {0}"
 msgstr "Revoked access for {0}"
 
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Revoking..."
+msgstr "Revoking..."
+
 #: src/shared/lib/color/hex.ts
 msgid "rgba(148, 163, 184, {alpha})"
 msgstr "rgba(148, 163, 184, {alpha})"
 
 #: src/pages/settings/AppearancePage.tsx
-msgid "Rich cards with goal details and drag-and-drop ordering."
-msgstr "Rich cards with goal details and drag-and-drop ordering."
+#~ msgid "Rich cards with goal details and drag-and-drop ordering."
+#~ msgstr "Rich cards with goal details and drag-and-drop ordering."
 
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Right after an import, undo (Ctrl+Z or ⌘Z, or the undo arrow on a phone) reverts all of it. Later, Undo in Import History removes the imported transactions and any empty accounts or categories the import created."
 msgstr "Right after an import, undo (Ctrl+Z or ⌘Z, or the undo arrow on a phone) reverts all of it. Later, Undo in Import History removes the imported transactions and any empty accounts or categories the import created."
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Rights"
+msgstr "Rights"
 
 #: src/pages/settings/AppearancePage.tsx
 msgid "Roboto"
@@ -17738,6 +18759,10 @@ msgstr "Run order"
 msgid "Run read-only analysis or maintenance queries against the primary server database."
 msgstr "Run read-only analysis or maintenance queries against the primary server database."
 
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "Run the command on the device, then type the code. The code works one time."
+msgstr "Run the command on the device, then type the code. The code works one time."
+
 #: src/pages/settings/automation-rules/RuleRow.tsx
 msgid "Run this rule on past transactions?"
 msgstr "Run this rule on past transactions?"
@@ -17815,6 +18840,7 @@ msgstr "Same period last year"
 #: src/pages/reports/question/NotebookQuestionView.tsx
 #: src/pages/settings/components/WorkspaceRow.tsx
 #: src/pages/settings/DataManagementPage.tsx
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
 msgid "Save"
 msgstr "Save"
 
@@ -17838,6 +18864,7 @@ msgstr "Save a question under Reports first."
 msgid "Save amounts"
 msgstr "Save amounts"
 
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 #: src/features/transactions/ui/desktop-table/InlineTransactionRow.tsx
 msgid "Save and add another"
 msgstr "Save and add another"
@@ -17845,6 +18872,10 @@ msgstr "Save and add another"
 #: src/features/reports/ui/notebook/SaveQuestionDialog.tsx
 msgid "Save and add to dashboard"
 msgstr "Save and add to dashboard"
+
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
+msgid "Save and close"
+msgstr "Save and close"
 
 #: src/features/transactions/ui/reconciled-edit/ReconciledEditConfirmHost.tsx
 msgid "Save and mark uncleared"
@@ -17957,6 +18988,10 @@ msgstr "Saved Templates"
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Saved This Month"
 msgstr "Saved This Month"
+
+#: src/features/transactions/ui/add-transaction/TransactionFormActions.tsx
+msgid "Saved: {savedSummary}"
+msgstr "Saved: {savedSummary}"
 
 #: src/features/goal-management/ui/GoalForm.tsx
 msgid "Saving for something priced in another currency? Pick it here."
@@ -18115,14 +19150,15 @@ msgid "Search accounts"
 msgstr "Search accounts"
 
 #: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
-msgid "Search accounts..."
-msgstr "Search accounts..."
+#~ msgid "Search accounts..."
+#~ msgstr "Search accounts..."
 
 #: src/app/layout/desktop-shell/AccountsList.tsx
 #: src/features/rules/ui/rule-editor/RuleAccountSelect.tsx
 #: src/features/transactions/ui/form/AccountSelect.tsx
 #: src/pages/accounts/AccountsPage.tsx
 #: src/pages/analytics/components/AnalyticsFilterBar.tsx
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
 msgid "Search accounts…"
 msgstr "Search accounts…"
 
@@ -18138,7 +19174,7 @@ msgstr "Search banks…"
 msgid "Search built-in cards"
 msgstr "Search built-in cards"
 
-#: src/pages/admin/admin-users/UserSearchCard.tsx
+#: src/pages/admin/admin-users/UsersTable.tsx
 msgid "Search by ID, email, or name..."
 msgstr "Search by ID, email, or name..."
 
@@ -18159,6 +19195,7 @@ msgid "Search categories..."
 msgstr "Search categories..."
 
 #: src/pages/analytics/components/AnalyticsFilterBar.tsx
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
 msgid "Search categories…"
 msgstr "Search categories…"
 
@@ -18237,7 +19274,10 @@ msgstr "Search transactions"
 msgid "Search transactions..."
 msgstr "Search transactions..."
 
-#: src/pages/admin/admin-users/UserSearchCard.tsx
+#: src/pages/admin/admin-users/UsersTable.tsx
+msgid "Search users"
+msgstr "Search users"
+
 #: src/pages/admin/SelfHostAdminUsers.tsx
 msgid "Search Users"
 msgstr "Search Users"
@@ -18367,8 +19407,7 @@ msgid "Select a budget to manage custom dashboards."
 msgstr "Select a budget to manage custom dashboards."
 
 #: src/features/account-management/ui/ArchiveAccountDialog.tsx
-#: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
-#: src/pages/settings/recurring/RecurringTransactionsSection.tsx
+#: src/features/recurring/lib/recurring-submit.ts
 msgid "Select a category"
 msgstr "Select a category"
 
@@ -18406,8 +19445,7 @@ msgstr "Select a YNAB plan"
 msgid "Select account"
 msgstr "Select account"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Select account type"
 msgstr "Select account type"
 
@@ -18435,8 +19473,7 @@ msgstr "Select all transactions on this page"
 msgid "Select All Valid"
 msgstr "Select All Valid"
 
-#: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
-#: src/pages/settings/recurring/RecurringTransactionsSection.tsx
+#: src/features/recurring/lib/recurring-submit.ts
 msgid "Select an account"
 msgstr "Select an account"
 
@@ -18469,10 +19506,6 @@ msgstr "Select currency..."
 #: src/pages/custom-dashboards/components/DashboardSwitcher.tsx
 msgid "Select dashboard"
 msgstr "Select dashboard"
-
-#: src/features/transactions/ui/form/DatePickerQuick.tsx
-msgid "Select date"
-msgstr "Select date"
 
 #: src/pages/settings/SecurityPage.tsx
 msgid "Select days"
@@ -18554,8 +19587,7 @@ msgstr "Select rows to remove several at once."
 msgid "Select target"
 msgstr "Select target"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Select target date to calculate"
 msgstr "Select target date to calculate"
 
@@ -18605,6 +19637,10 @@ msgstr "Self-host"
 msgid "Self-host Control Center"
 msgstr "Self-host Control Center"
 
+#: src/pages/settings/AboutPage.tsx
+msgid "Self-Host is free forever. If Budgero is useful to you, you can sponsor its development on GitHub."
+msgstr "Self-Host is free forever. If Budgero is useful to you, you can sponsor its development on GitHub."
+
 #: src/pages/settings/push-api/PushApiPage.tsx
 msgid "Send a JSON object with an encrypted payload:"
 msgstr "Send a JSON object with an encrypted payload:"
@@ -18618,11 +19654,39 @@ msgstr "Send feedback"
 msgid "Send Feedback Email"
 msgstr "Send Feedback Email"
 
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Send test to me"
+msgstr "Send test to me"
+
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Send the {version} email to {count} users? This cannot be undone."
+msgstr "Send the {version} email to {count} users? This cannot be undone."
+
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Send the {version} email to {count} users? This is a dry run: nothing is sent."
+msgstr "Send the {version} email to {count} users? This is a dry run: nothing is sent."
+
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Send to {eligible} users"
+msgstr "Send to {eligible} users"
+
 #: src/pages/settings/push-api/PushApiPage.tsx
 msgid "Send transactions to Budgero from external services using the Push API."
 msgstr "Send transactions to Budgero from external services using the Push API."
 
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Sending started"
+msgstr "Sending started"
+
+#. placeholder {0}: run.sent
+#. placeholder {1}: run.eligible
+#. placeholder {2}: run.failed
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Sending: {0} of {1} sent, {2} failed"
+msgstr "Sending: {0} of {1} sent, {2} failed"
+
 #: src/pages/admin/AdminDashboard.tsx
+#: src/pages/admin/ReleaseEmailSection.tsx
 msgid "Sending..."
 msgstr "Sending..."
 
@@ -18784,10 +19848,13 @@ msgstr "Set payee of selected rows"
 msgid "Set to zero"
 msgstr "Set to zero"
 
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 msgid "Set up a new budget to track your finances"
 msgstr "Set up a new budget to track your finances"
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Set up household settlement"
+msgstr "Set up household settlement"
 
 #: src/pages/onboarding/OnboardingFlow.tsx
 msgid "Set up my budget →"
@@ -18797,9 +19864,17 @@ msgstr "Set up my budget →"
 msgid "Set up recurring paycheques, bills, or transfers and Budgero will remind you when they are due."
 msgstr "Set up recurring paycheques, bills, or transfers and Budgero will remind you when they are due."
 
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Set up settlement"
+msgstr "Set up settlement"
+
 #: src/pages/settings/RecurringTransactionsPage.tsx
 msgid "Set up transactions that repeat on a schedule. Nothing is posted until you mark it ready or post it."
 msgstr "Set up transactions that repeat on a schedule. Nothing is posted until you mark it ready or post it."
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Sets each participant's share when splitting by income."
+msgstr "Sets each participant's share when splitting by income."
 
 #: src/pages/onboarding/OnboardingFlow.tsx
 msgid "Setting up the demo budget…"
@@ -18821,6 +19896,47 @@ msgstr "Settings"
 msgid "Settings → Workspaces"
 msgstr "Settings → Workspaces"
 
+#: src/pages/settlement/components/SettlementSummary.tsx
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "Settle up"
+msgstr "Settle up"
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "Settled"
+msgstr "Settled"
+
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+msgid "Settled through {settledThrough}; {partly} partly."
+msgstr "Settled through {settledThrough}; {partly} partly."
+
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+msgid "Settled through {settledThrough}."
+msgstr "Settled through {settledThrough}."
+
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Settlement payments"
+msgstr "Settlement payments"
+
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+msgid "Settlement progress"
+msgstr "Settlement progress"
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Settlement saved. It takes effect once everyone has agreed."
+msgstr "Settlement saved. It takes effect once everyone has agreed."
+
+#: src/pages/settlement/components/SettlementTermsList.tsx
+msgid "Settlement terms"
+msgstr "Settlement terms"
+
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "Settles {category} of {date}"
+msgstr "Settles {category} of {date}"
+
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "Settles the open balance"
+msgstr "Settles the open balance"
+
 #: src/pages/onboarding/apply-onboarding.ts
 #: src/pages/onboarding/steps/DoneStep.tsx
 msgid "Setup failed"
@@ -18839,12 +19955,25 @@ msgid "Several categories"
 msgstr "Several categories"
 
 #: src/pages/analytics/components/LedgerTable.tsx
+#: src/pages/settlement/components/SettlementSummary.tsx
 msgid "Share"
 msgstr "Share"
 
 #: src/pages/settings/AboutPage.tsx
 msgid "Share feedback"
 msgstr "Share feedback"
+
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Share feedback or ideas"
+msgstr "Share feedback or ideas"
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Share household expenses fairly: pick who takes part, assign each person their personal accounts and the shared expense categories, and see each month who owes whom."
+msgstr "Share household expenses fairly: pick who takes part, assign each person their personal accounts and the shared expense categories, and see each month who owes whom."
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Share in %"
+msgstr "Share in %"
 
 #: src/features/budget-planning/ui/GroupShareBadge.tsx
 msgid "Share of everything assigned this month"
@@ -18857,6 +19986,19 @@ msgstr "Shared collaborators can view the workspaces they are invited to. Upgrad
 #: src/pages/settings/DataManagementPage.tsx
 msgid "Shared collaborators can’t export workspace data. Ask the workspace owner to download it for you."
 msgstr "Shared collaborators can’t export workspace data. Ask the workspace owner to download it for you."
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Shared expense categories"
+msgstr "Shared expense categories"
+
+#: src/pages/settlement/components/SettlementSummary.tsx
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "Shared expenses"
+msgstr "Shared expenses"
+
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "Shared expenses paid"
+msgstr "Shared expenses paid"
 
 #: src/features/reports/ui/notebook/viz/ChartSettings.tsx
 msgid "Shared with the bars"
@@ -18882,6 +20024,10 @@ msgstr "Sharing within a priority"
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Shopping"
 msgstr "Shopping"
+
+#: src/pages/admin/AdminDashboard.tsx
+msgid "Shortcuts"
+msgstr "Shortcuts"
 
 #: src/shared/ui/calculator-cell/CalculatorDisplay.tsx
 msgid "Shortcuts: {half} (half), {double} (double), {zero} (zero), {tenPercent} (10%)"
@@ -19187,6 +20333,23 @@ msgstr "SIGN OUT"
 msgid "Sign up at <0>SimpleFIN Bridge<1/></0> and connect your banks there."
 msgstr "Sign up at <0>SimpleFIN Bridge<1/></0> and connect your banks there."
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Sign-ups"
+msgstr "Sign-ups"
+
+#: src/pages/admin/RecentActivityCard.tsx
+msgid "Sign-ups, subscriptions, payments and cancellations"
+msgstr "Sign-ups, subscriptions, payments and cancellations"
+
+#: src/pages/admin/RecentActivityCard.tsx
+msgid "Signed up"
+msgstr "Signed up"
+
+#. placeholder {0}: cohortLabels[i]
+#: src/pages/admin/RevenueSection.tsx
+msgid "Signed up {0}"
+msgstr "Signed up {0}"
+
 #: src/pages/auth/AuthPage.tsx
 msgid "Signing in…"
 msgstr "Signing in…"
@@ -19305,6 +20468,14 @@ msgstr "Snapshot updated"
 msgid "Soften the page behind dialogs. Turn this off to keep account names and other context sharp while a dialog is open."
 msgstr "Soften the page behind dialogs. Turn this off to keep account names and other context sharp while a dialog is open."
 
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
+msgid "Some accounts had errors"
+msgstr "Some accounts had errors"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Some providers could not be read: {names}. They are tried again next hour."
+msgstr "Some providers could not be read: {names}. They are tried again next hour."
+
 #: src/app/startup/StartupController.tsx
 msgid "Some queued changes still need retry."
 msgstr "Some queued changes still need retry."
@@ -19420,8 +20591,12 @@ msgid "Spaces"
 msgstr "Spaces"
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Special Access"
-msgstr "Special Access"
+msgid "Special access"
+msgstr "Special access"
+
+#: src/pages/admin/AdminDashboard.tsx
+#~ msgid "Special Access"
+#~ msgstr "Special Access"
 
 #: src/pages/settings/ai/AISettingsPage.tsx
 msgid "Speech Model"
@@ -19495,6 +20670,10 @@ msgstr "Spending divided by the number of spending transactions"
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Spending during the month doesn't reduce progress — only what you assign matters"
 msgstr "Spending during the month doesn't reduce progress — only what you assign matters"
+
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
+msgid "Spending in these categories is this person's alone. When someone else pays it, this person owes them the full amount."
+msgstr "Spending in these categories is this person's alone. When someone else pays it, this person owes them the full amount."
 
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Spending lowers the balance, so assign again to top it back up"
@@ -19613,13 +20792,18 @@ msgstr "Splits must add up to the transaction total."
 msgid "Splits must total {0}."
 msgstr "Splits must total {0}."
 
+#: src/app/layout/desktop-shell/SidebarFooterContent.tsx
+#: src/pages/settings/AboutPage.tsx
+msgid "Sponsor Budgero"
+msgstr "Sponsor Budgero"
+
 #: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
-msgid "Spot how cash flows in and out across the selected period grouping."
-msgstr "Spot how cash flows in and out across the selected period grouping."
+#~ msgid "Spot how cash flows in and out across the selected period grouping."
+#~ msgstr "Spot how cash flows in and out across the selected period grouping."
 
 #: src/pages/settings/AppearancePage.tsx
-msgid "Spreadsheet-style table with collapsible groups and goal column."
-msgstr "Spreadsheet-style table with collapsible groups and goal column."
+#~ msgid "Spreadsheet-style table with collapsible groups and goal column."
+#~ msgstr "Spreadsheet-style table with collapsible groups and goal column."
 
 #: src/pages/explorer-page/SqlQuestionView.tsx
 msgid "SQL (advanced) · read-only queries"
@@ -19628,6 +20812,10 @@ msgstr "SQL (advanced) · read-only queries"
 #: src/features/reports/ui/notebook/ViewSqlDialog.tsx
 msgid "SQL copied"
 msgstr "SQL copied"
+
+#: src/pages/admin/sql-explorer/AdminSqlExplorer.tsx
+msgid "SQL Explorer"
+msgstr "SQL Explorer"
 
 #: src/features/reports/ui/notebook/ViewSqlDialog.tsx
 #: src/pages/custom-dashboards/components/question-choices.ts
@@ -19652,6 +20840,11 @@ msgstr "Stacked"
 msgid "Stacked bars: each month's total, split by category"
 msgstr "Stacked bars: each month's total, split by category"
 
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+#: src/pages/settings/AboutPage.tsx
+msgid "Star Budgero on GitHub"
+msgstr "Star Budgero on GitHub"
+
 #: src/shared/ui/date-range-picker.tsx
 msgid "Start"
 msgstr "Start"
@@ -19668,8 +20861,7 @@ msgstr "Start Building Your Budget"
 msgid "Start date"
 msgstr "Start date"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/pages/settings/CurrencySettingsPage.tsx
 msgid "Start Date"
@@ -19716,9 +20908,13 @@ msgstr "Start this month's savings - aim for {target}"
 msgid "Start typing a category, label, payee or account name, also after a minus, and pick it from the list. Budgero adds the field and the quotes for you."
 msgstr "Start typing a category, label, payee or account name, also after a minus, and pick it from the list. Budgero adds the field and the quotes for you."
 
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
+msgid "Start typing on a picker to search it"
+msgstr "Start typing on a picker to search it"
+
 #: src/features/subscription/ui/SubscriptionSuccess.tsx
-msgid "Start Using Budgero"
-msgstr "Start Using Budgero"
+#~ msgid "Start Using Budgero"
+#~ msgstr "Start Using Budgero"
 
 #: src/features/chat/ui/VoiceInputButton.tsx
 msgid "Start voice input"
@@ -19769,6 +20965,10 @@ msgstr "Starting balance"
 msgid "Starting Balance"
 msgstr "Starting Balance"
 
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
+msgid "Starting bank sync…"
+msgstr "Starting bank sync…"
+
 #: src/app/startup/resolve.ts
 msgid "Starting Budgero…"
 msgstr "Starting Budgero…"
@@ -19805,6 +21005,7 @@ msgstr "Stat"
 #: src/pages/settings/ImportsPage.tsx
 #: src/pages/settings/push-api/TokenStatusCard.tsx
 #: src/pages/settings/subscription/InvoicesTable.tsx
+#: src/pages/settlement/components/SettlementProgressCard.tsx
 #: src/pages/warranties/components/WarrantyTable.tsx
 msgid "Status"
 msgstr "Status"
@@ -19833,6 +21034,10 @@ msgid "STEP {stepLabel} / {totalLabel}"
 msgstr "STEP {stepLabel} / {totalLabel}"
 
 #: src/pages/admin/StickinessAnalyticsSection.tsx
+msgid "Stickiness & retention"
+msgstr "Stickiness & retention"
+
+#: src/pages/admin/StickinessAnalyticsSection.tsx
 msgid "Stickiness over time"
 msgstr "Stickiness over time"
 
@@ -19843,6 +21048,10 @@ msgstr "Still checking this account"
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "Still Needed"
 msgstr "Still Needed"
+
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "Still open afterwards: {difference}"
+msgstr "Still open afterwards: {difference}"
 
 #: src/features/budget-planning/ui/category-row/CCUnderfundedDetails.tsx
 msgid "Still underfunded"
@@ -19887,6 +21096,10 @@ msgstr "Streaming service"
 msgid "STRONG"
 msgstr "STRONG"
 
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Subject"
+msgstr "Subject"
+
 #: src/pages/settings/AboutPage.tsx
 msgid "Submit a bug report"
 msgstr "Submit a bug report"
@@ -19907,6 +21120,14 @@ msgstr "Subscribe to unlock your own workspaces"
 #: src/features/subscription/ui/SharedWorkspaceAccessRequired.tsx
 msgid "Subscribe to unlock your workspaces"
 msgstr "Subscribe to unlock your workspaces"
+
+#: src/pages/admin/RecentActivityCard.tsx
+msgid "Subscribed, {amount}"
+msgstr "Subscribed, {amount}"
+
+#: src/pages/admin/RecentActivityCard.tsx
+msgid "Subscribed, {p}, {amount}"
+msgstr "Subscribed, {p}, {amount}"
 
 #: src/pages/admin/admin-users/UsersTable.tsx
 #: src/pages/settings/subscription/SubscriptionPage.tsx
@@ -20018,6 +21239,10 @@ msgstr "Supermarket"
 msgid "Support"
 msgstr "Support"
 
+#: src/pages/settings/AboutPage.tsx
+msgid "Support Development"
+msgstr "Support Development"
+
 #: src/features/import/ui/steps/UploadStep.tsx
 msgid "Supported formats: CSV, TSV, TXT, PDF (table data), OFX, QFX, QIF, CAMT.053 (XML)"
 msgstr "Supported formats: CSV, TSV, TXT, PDF (table data), OFX, QFX, QIF, CAMT.053 (XML)"
@@ -20067,14 +21292,12 @@ msgstr "Switch to the <0>Budgero Classic</0> theme to choose a custom font."
 
 #. placeholder {0}: budget.Name
 #. placeholder {0}: createdBudget.Name
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 #: src/features/budget-management/ui/WorkspaceBudgetList.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
 msgid "Switched to \"{0}\"."
 msgstr "Switched to \"{0}\"."
 
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 msgid "Switched to your new budget."
 msgstr "Switched to your new budget."
 
@@ -20083,9 +21306,14 @@ msgid "Sync"
 msgstr "Sync"
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Sync Clerk -> Budgero"
-msgstr "Sync Clerk -> Budgero"
+#~ msgid "Sync Clerk -> Budgero"
+#~ msgstr "Sync Clerk -> Budgero"
 
+#: src/pages/admin/AdminDashboard.tsx
+msgid "Sync Clerk users"
+msgstr "Sync Clerk users"
+
+#: src/pages/admin/admin-users/AdminUsers.tsx
 #: src/pages/admin/AdminDashboard.tsx
 msgid "Sync Clerk Users"
 msgstr "Sync Clerk Users"
@@ -20116,9 +21344,13 @@ msgstr "Sync position"
 msgid "Sync status"
 msgstr "Sync status"
 
+#: src/pages/admin/admin-users/AdminUsers.tsx
+msgid "Sync Subscriptions"
+msgstr "Sync Subscriptions"
+
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Sync Utilities"
-msgstr "Sync Utilities"
+#~ msgid "Sync Utilities"
+#~ msgstr "Sync Utilities"
 
 #: src/features/bank-sync/ui/BankSyncButton.tsx
 msgid "Sync with bank"
@@ -20168,8 +21400,8 @@ msgid "Table"
 msgstr "Table"
 
 #: src/pages/settings/AppearancePage.tsx
-msgid "Table view"
-msgstr "Table view"
+#~ msgid "Table view"
+#~ msgstr "Table view"
 
 #: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 msgid "Take 10%"
@@ -20245,8 +21477,7 @@ msgstr "Target date has passed"
 msgid "Target met — category is fully funded"
 msgstr "Target met — category is fully funded"
 
-#: src/features/account-management/ui/AddAccountDialog.tsx
-#: src/features/account-management/ui/EditAccountDialog.tsx
+#: src/features/account-management/ui/AccountFormFields.tsx
 msgid "Target Payoff Date (optional)"
 msgstr "Target Payoff Date (optional)"
 
@@ -20269,6 +21500,10 @@ msgstr "Target: allocate {target} by {targetDate}"
 #: src/pages/analytics/components/TargetTable.tsx
 msgid "Targets"
 msgstr "Targets"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Tax included"
+msgstr "Tax included"
 
 #: src/pages/settings/push-api/EncryptionInfoPanel.tsx
 msgid "Technical details for encrypting your payloads."
@@ -20298,9 +21533,22 @@ msgstr "Templates"
 msgid "Terms of Service"
 msgstr "Terms of Service"
 
+#: src/pages/settlement/components/SettlementTermsList.tsx
+msgid "Terms take effect only when everyone taking part has agreed to them from their own login. Any change needs everyone's consent again."
+msgstr "Terms take effect only when everyone taking part has agreed to them from their own login. Any change needs everyone's consent again."
+
 #: src/pages/settings/ai/ConnectionTestPanel.tsx
 msgid "Test"
 msgstr "Test"
+
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Test email failed"
+msgstr "Test email failed"
+
+#. placeholder {0}: result.to
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "Test email sent to {0}"
+msgstr "Test email sent to {0}"
 
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "Text is missing its closing quote."
@@ -20317,6 +21565,10 @@ msgstr "Text size"
 #: src/features/rules/ui/rule-editor/RuleConditionRow.tsx
 msgid "Text to match"
 msgstr "Text to match"
+
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Thank you for subscribing!"
+msgstr "Thank you for subscribing!"
 
 #: src/features/bank-sync/lib/simplefin-client.ts
 msgid "That doesn't look like a SimpleFIN setup token."
@@ -20387,6 +21639,10 @@ msgstr "The available balance you want in this category each month."
 msgid "The balance is off by a fraction of a cent (rounding from a currency conversion). Reconciling clears it so the account matches your bank exactly."
 msgstr "The balance is off by a fraction of a cent (rounding from a currency conversion). Reconciling clears it so the account matches your bank exactly."
 
+#: src/pages/settlement/components/SettlementProgressCard.tsx
+msgid "The balance is settled as a whole: a month counts as settled once the payments made so far cover everything owed up to its end."
+msgstr "The balance is settled as a whole: a month counts as settled once the payments made so far cover everything owed up to its end."
+
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "The balance of accounts that aren't debts."
 msgstr "The balance of accounts that aren't debts."
@@ -20452,9 +21708,21 @@ msgstr "The change will also be pushed to the server for this workspace"
 msgid "The chart’s columns aren’t in this result, so its rows are shown instead."
 msgstr "The chart’s columns aren’t in this result, so its rows are shown instead."
 
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "The code expires in {minutes}:{seconds}."
+msgstr "The code expires in {minutes}:{seconds}."
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "The code has expired. Make a new code to continue."
+msgstr "The code has expired. Make a new code to continue."
+
 #: src/pages/onboarding/steps/InviteCodeStep.tsx
 msgid "The code stays on this device: Budgero only ever sees a fingerprint of it. Next, you pick a master password that keeps the shared budget encrypted here."
 msgstr "The code stays on this device: Budgero only ever sees a fingerprint of it. Next, you pick a master password that keeps the shared budget encrypted here."
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "The consents could not be loaded, so the settlement can't be shown right now. Check your connection."
+msgstr "The consents could not be loaded, so the settlement can't be shown right now. Check your connection."
 
 #: src/pages/settings/DataManagementPage.tsx
 msgid "the currently active workspace"
@@ -20463,6 +21731,23 @@ msgstr "the currently active workspace"
 #: src/pages/settings/push-api/PushApiPage.tsx
 msgid "The decrypted payload should follow this structure. Monetary values are integer milliunits — 1/1000 of a currency unit, so 25.50 is sent as <0>25500</0>. Payees are referenced by name."
 msgstr "The decrypted payload should follow this structure. Monetary values are integer milliunits — 1/1000 of a currency unit, so 25.50 is sent as <0>25500</0>. Payees are referenced by name."
+
+#. placeholder {0}: toRevoke?.name ?? ''
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "The device \"{0}\" loses access to this workspace at once. To connect it again, make a new code."
+msgstr "The device \"{0}\" loses access to this workspace at once. To connect it again, make a new code."
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "The device can add and edit transactions and move money."
+msgstr "The device can add and edit transactions and move money."
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "The device can delete transactions. Only with read and write."
+msgstr "The device can delete transactions. Only with read and write."
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "The device can see the budget, but it cannot change anything."
+msgstr "The device can see the budget, but it cannot change anything."
 
 #: src/features/transactions/ui/transfer-rate/TransferRateDialog.tsx
 msgid "The direct transfer rate is manually overridden."
@@ -20498,6 +21783,10 @@ msgstr "The expression ends too early."
 #: src/features/page-guides/ui/guide-visuals.tsx
 msgid "The first three come in two kinds. Available: have the amount ready. Allocation: put a set amount aside."
 msgstr "The first three come in two kinds. Available: have the amount ready. Allocation: put a set amount aside."
+
+#: src/pages/settlement/settlement-messages.ts
+msgid "The fixed shares must add up to 100 %."
+msgstr "The fixed shares must add up to 100 %."
 
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "The goal counts as met (or on track) this month."
@@ -20541,6 +21830,10 @@ msgstr "The Income group can't be deleted."
 msgid "The invite has been revoked."
 msgstr "The invite has been revoked."
 
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "The items add up to more than the payment, because other amounts offset them. Record one transfer."
+msgstr "The items add up to more than the payment, because other amounts offset them. Record one transfer."
+
 #: src/features/bank-sync/ui/EnableBankingSetupCard.tsx
 msgid "The key is stored encrypted inside this budget and is never sent anywhere else. Requests are encrypted from this browser all the way to Enable Banking; Budgero's relay only forwards traffic it can't read. Anyone you share this budget with can sync it too."
 msgstr "The key is stored encrypted inside this budget and is never sent anywhere else. Requests are encrypted from this browser all the way to Enable Banking; Budgero's relay only forwards traffic it can't read. Anyone you share this budget with can sync it too."
@@ -20556,6 +21849,10 @@ msgstr "The list only shows the date range at the top, the last 180 days to star
 #: src/features/budget-sharing/ui/WorkspaceSharingPanel.tsx
 msgid "The member no longer has access to this workspace."
 msgstr "The member no longer has access to this workspace."
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "The members of this workspace could not be loaded, so the setup can't be changed right now. Check your connection."
+msgstr "The members of this workspace could not be loaded, so the setup can't be changed right now. Check your connection."
 
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "The next occurrence not yet entered (can be overdue)."
@@ -20588,6 +21885,14 @@ msgstr "The owner creates invites, renames or deletes the workspace and can remo
 #: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
 msgid "The paired transfer transaction could not be loaded."
 msgstr "The paired transfer transaction could not be loaded."
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "The payment could not be recorded. Check your connection and try again."
+msgstr "The payment could not be recorded. Check your connection and try again."
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "The period it covered is then settled with the terms before it. Transactions are not touched."
+msgstr "The period it covered is then settled with the terms before it. Transactions are not touched."
 
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "The prebuilt reports answer common questions, such as where your money goes. Questions you save show up here too, and Dashboards put several of them side by side."
@@ -20625,6 +21930,10 @@ msgstr "The rest are added up as “Other”."
 msgid "The selected date column has no year (e.g. \"Oct 25\"). All transactions will be imported using this year. Change it if the statement covers a different year."
 msgstr "The selected date column has no year (e.g. \"Oct 25\"). All transactions will be imported using this year. Change it if the statement covers a different year."
 
+#: src/features/transactions/ui/TransactionsBatchToolbar.tsx
+msgid "The selected transactions no longer exist. Nothing was changed."
+msgstr "The selected transactions no longer exist. Nothing was changed."
+
 #: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
 msgid "The selected transfer does not have one source and one destination. To repeat a split with a transfer line, make its split transaction recurring instead."
 msgstr "The selected transfer does not have one source and one destination. To repeat a split with a transfer line, make its split transaction recurring instead."
@@ -20636,6 +21945,14 @@ msgstr "The server has confirmed all changes from this device."
 #: src/features/snapshot-history/ui/SnapshotHistoryList.tsx
 msgid "The server keeps the last few copies of this workspace, and one a day for the past week. You can go back to a copy and discard everything changed after it, or restore it and re-apply the later changes. Use it when a workspace looks empty or broken after syncing, or to undo a batch of changes."
 msgstr "The server keeps the last few copies of this workspace, and one a day for the past week. You can go back to a copy and discard everything changed after it, or restore it and re-apply the later changes. Use it when a workspace looks empty or broken after syncing, or to undo a batch of changes."
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "The settlement could not be calculated. Try again or pick another period."
+msgstr "The settlement could not be calculated. Try again or pick another period."
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "The settlement could not be saved here."
+msgstr "The settlement could not be saved here."
 
 #: src/pages/onboarding/steps/PasswordStep.tsx
 msgid "The shared budget is kept on this device, encrypted with a master password only you know. It’s yours alone — not the password of the person who invited you. Pick something memorable — we can’t reset it for you."
@@ -20656,6 +21973,10 @@ msgstr "The SQL behind this question"
 #: src/features/category-management/lib/delete-block.ts
 msgid "The system Income category can't be deleted."
 msgstr "The system Income category can't be deleted."
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "The terms were saved, but your consent could not be recorded. Try again below."
+msgstr "The terms were saved, but your consent could not be recorded. Try again below."
 
 #: src/features/goal-management/ui/GoalForm.tsx
 msgid "The total amount to allocate across the period. Monthly target is calculated automatically."
@@ -20688,6 +22009,10 @@ msgstr "The user will be forced offline immediately and all API requests will be
 #: src/pages/settings/WorkspaceSettingsPage.tsx
 msgid "The workspace and its data were deleted permanently."
 msgstr "The workspace and its data were deleted permanently."
+
+#: src/pages/settings/access-keys/ConnectDeviceDialog.tsx
+msgid "The workspace key is not available. Unlock Budgero and try again."
+msgstr "The workspace key is not available. Unlock Budgero and try again."
 
 #: src/pages/settings/WorkspaceSettingsPage.tsx
 msgid "The workspace name was updated successfully."
@@ -20872,6 +22197,10 @@ msgstr "This change will cause negative Available in future months for this cate
 msgid "This changes an amount that is already reconciled. Saving marks it as uncleared, so you'll need to reconcile the account again."
 msgstr "This changes an amount that is already reconciled. Saving marks it as uncleared, so you'll need to reconcile the account again."
 
+#: src/pages/PaddleCheckoutPage.tsx
+#~ msgid "This checkout link is not available. Manage billing from Settings."
+#~ msgstr "This checkout link is not available. Manage billing from Settings."
+
 #. placeholder {0}: inUse.length > 0 && ( <Trans> {' '} {inUse.length === 1 ? 'One of them is' : `${inUse.length} of them are`} still in use, affecting {affected.toLocaleString()}{' '} {affected === 1 ? 'transaction' : 'transactions'}. </Trans> )
 #: src/pages/settings/PayeesPage.tsx
 msgid "This clears the selected payees from your transactions in this budget.{0} You can add them back later if needed."
@@ -20897,6 +22226,11 @@ msgstr "This expression is nested too deeply."
 #: src/features/reports/ui/notebook/question-labels.ts
 msgid "This expression is too long."
 msgstr "This expression is too long."
+
+#: src/features/budget-management/ui/CreateBudgetForm.tsx
+#: src/pages/settings/DataManagementPage.tsx
+msgid "This file is not a Budgero backup. Choose a .db file exported from Budgero."
+msgstr "This file is not a Budgero backup. Choose a .db file exported from Budgero."
 
 #: src/features/import/lib/import-display-text.ts
 msgid "This file row was already imported"
@@ -21088,6 +22422,10 @@ msgstr "This rule and its history will be removed. Recent runs can still be undo
 msgid "This run has been undone. Transactions were restored to their prior values."
 msgstr "This run has been undone. Transactions were restored to their prior values."
 
+#: src/pages/settlement/SettlementPage.tsx
+msgid "This settlement was set up with a newer version of Budgero. Update the app to see or change it."
+msgstr "This settlement was set up with a newer version of Budgero. Update the app to see or change it."
+
 #: src/features/bank-sync/lib/simplefin-client.ts
 msgid "This setup token was already used or revoked. Create a new one in SimpleFIN Bridge."
 msgstr "This setup token was already used or revoked. Create a new one in SimpleFIN Bridge."
@@ -21275,10 +22613,12 @@ msgstr "Title on the dashboard (optional)"
 
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/features/reports/ui/notebook/FilterEditor.tsx
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 #: src/pages/admin/StickinessAnalyticsSection.tsx
 #: src/pages/custom-dashboards/components/DashboardFilterBar.tsx
 #: src/pages/settings/CurrencySettingsPage.tsx
+#: src/pages/settlement/components/SettleUpDialog.tsx
 msgid "To"
 msgstr "To"
 
@@ -21297,6 +22637,10 @@ msgstr "To match your statement, you can set the rate on a single transaction. R
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "To reach target available"
 msgstr "To reach target available"
+
+#: src/pages/settlement/components/SettlementSummary.tsx
+msgid "To settle up"
+msgstr "To settle up"
 
 #: src/features/goal-management/lib/core-goal-text.ts
 msgid "To stay on pace"
@@ -21335,6 +22679,7 @@ msgstr "Toggle to pause the rule without deleting it."
 msgid "Token copied to clipboard"
 msgstr "Token copied to clipboard"
 
+#: src/features/transactions/ui/form/DatePickerQuick.tsx
 #: src/shared/lib/search-query-parser.ts
 msgid "Tomorrow"
 msgstr "Tomorrow"
@@ -21387,6 +22732,7 @@ msgstr "Top payees by spending (30d)"
 #: src/features/reports/ui/notebook/viz/PivotTableView.tsx
 #: src/features/reports/ui/notebook/viz/WaterfallView.tsx
 #: src/pages/admin/admin-users/user-details/BillingTab.tsx
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/analytics/components/TargetTable.tsx
 #: src/pages/analytics/reports/FlowReport.tsx
 #: src/pages/analytics/reports/SpendingReport.tsx
@@ -21500,16 +22846,21 @@ msgstr "Total to allocate"
 msgid "Total users"
 msgstr "Total users"
 
-#: src/pages/admin/AdminDashboard.tsx
 #: src/pages/admin/SelfHostAdminDashboard.tsx
 msgid "Total Users"
 msgstr "Total Users"
 
 #. placeholder {0}: formatMilli(globalLocalizer, asMilli(allowance - remaining))
 #. placeholder {0}: formatMilli(globalLocalizer, asMilli(readyToAssign - remaining))
+#. placeholder {0}: formatPercent(customShareTotal / BASIS_POINTS_PER_PERCENT, 2)
 #: src/features/budget-planning/ui/assign-dropdown/useAssignDropdownState.tsx
+#: src/pages/settlement/components/SettlementTermsDialog.tsx
 msgid "Total: {0}"
 msgstr "Total: {0}"
+
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "Total: <0>{totalText}</0>"
+msgstr "Total: <0>{totalText}</0>"
 
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Totally optional — it just helps us know where to find more people like you."
@@ -21525,6 +22876,7 @@ msgid "Toy store"
 msgstr "Toy store"
 
 #: src/pages/analytics/components/AnalyticsFilterBar.tsx
+#: src/pages/settlement/useSettlementOptions.ts
 msgid "Tracking accounts"
 msgstr "Tracking accounts"
 
@@ -21632,6 +22984,7 @@ msgstr "Transcribing"
 msgid "Transcription failed"
 msgstr "Transcription failed"
 
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
 #: src/features/budget-planning/ui/CCPaymentActivityDialog.tsx
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/features/payees/ui/PayeeCombobox.tsx
@@ -21713,6 +23066,10 @@ msgstr "Transfers off budget"
 msgid "Transfers onto budget"
 msgstr "Transfers onto budget"
 
+#: src/pages/settlement/components/SettleUpDialog.tsx
+msgid "Transfers to record"
+msgstr "Transfers to record"
+
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Transit pass"
 msgstr "Transit pass"
@@ -21763,6 +23120,18 @@ msgstr "Trial Ends"
 msgid "Trial ends:"
 msgstr "Trial ends:"
 
+#: src/pages/admin/RevenueSection.tsx
+msgid "Trial to paid"
+msgstr "Trial to paid"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Trial to paid by sign-up period"
+msgstr "Trial to paid by sign-up period"
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Trial to paid, by sign-up period"
+msgstr "Trial to paid, by sign-up period"
+
 #. placeholder {0}: formatShortDate(user.trial_ends_at)
 #: src/pages/admin/admin-users/admin-users.utils.tsx
 msgid "Trial until {0}"
@@ -21773,8 +23142,8 @@ msgid "Trial User"
 msgstr "Trial User"
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "Trial Users"
-msgstr "Trial Users"
+#~ msgid "Trial Users"
+#~ msgstr "Trial Users"
 
 #: src/pages/onboarding/steps/StartModeStep.tsx
 msgid "Try a demo budget"
@@ -21847,6 +23216,10 @@ msgstr "Type {CONFIRM_WORD} to confirm"
 msgid "Type a command or search..."
 msgstr "Type a command or search..."
 
+#: src/features/transactions/ui/form/DatePickerQuick.tsx
+msgid "Type a date or pick one."
+msgstr "Type a date or pick one."
+
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "Type in the search box above the list. Words like last month, march, outflows, uncleared or over 50 and a category name become filters (these words are English). Other words must all appear in the payee, memo, category, label or account; put a minus in front to leave something out. The (i) in the search box has examples."
 msgstr "Type in the search box above the list. Words like last month, march, outflows, uncleared or over 50 and a category name become filters (these words are English). Other words must all appear in the payee, memo, category, label or account; put a minus in front to leave something out. The (i) in the search box has examples."
@@ -21854,6 +23227,10 @@ msgstr "Type in the search box above the list. Words like last month, march, out
 #: src/pages/onboarding/steps/PasswordStep.tsx
 msgid "type it once more"
 msgstr "type it once more"
+
+#: src/app/layout/desktop-shell/KeyboardShortcutsDialog.tsx
+msgid "Type or shift the date"
+msgstr "Type or shift the date"
 
 #: src/app/startup/screens.tsx
 msgid "Type RESET to confirm"
@@ -22144,6 +23521,7 @@ msgid "Unknown"
 msgstr "Unknown"
 
 #: src/features/rules/ui/RuleSummary.tsx
+#: src/pages/admin/RecentActivityCard.tsx
 #: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
 #: src/widgets/dashboard/UncategorizedTransactionsCard.tsx
 msgid "Unknown account"
@@ -22230,7 +23608,7 @@ msgstr "Up to {maxAxes}"
 msgid "up to change #{0}"
 msgstr "up to change #{0}"
 
-#: src/features/bank-sync/ui/BankSyncButton.tsx
+#: src/features/bank-sync/ui/BankSyncStatusBanner.tsx
 #: src/features/sync-diagnostics/ui/SyncOverviewCards.tsx
 msgid "Up to date"
 msgstr "Up to date"
@@ -22275,8 +23653,7 @@ msgstr "Update available"
 msgid "Update billing address and tax information"
 msgstr "Update billing address and tax information"
 
-#: src/features/budget-management/ui/BudgetSwitcher.tsx
-#: src/widgets/navigation/MobileTopBar.tsx
+#: src/features/budget-management/ui/useBudgetManagementDialogs.tsx
 msgid "Update Budget"
 msgstr "Update Budget"
 
@@ -22292,6 +23669,7 @@ msgstr "Update filter"
 msgid "Update Goal"
 msgstr "Update Goal"
 
+#: src/pages/admin/RevenueSection.tsx
 #: src/shared/pwa/UpdateRequiredDialog.tsx
 msgid "Update now"
 msgstr "Update now"
@@ -22373,6 +23751,10 @@ msgstr "Updating cached queries so everything reflects the new changes"
 #: src/pages/settings/SecurityPage.tsx
 msgid "Updating workspace access credentials..."
 msgstr "Updating workspace access credentials..."
+
+#: src/pages/admin/RevenueSection.tsx
+msgid "Updating…"
+msgstr "Updating…"
 
 #. placeholder {0}: t(SUPPORTED_IMPORT_FORMATS_LABEL)
 #: src/features/import/ui/steps/UploadStep.tsx
@@ -22522,8 +23904,8 @@ msgid "User deleted"
 msgstr "User deleted"
 
 #: src/pages/admin/AdminDashboard.tsx
-msgid "User Distribution"
-msgstr "User Distribution"
+#~ msgid "User Distribution"
+#~ msgstr "User Distribution"
 
 #: src/pages/admin/admin-users/user-details/OverviewTab.tsx
 msgid "User ID"
@@ -22532,6 +23914,10 @@ msgstr "User ID"
 #: src/pages/admin/admin-users/useAdminUsersState.ts
 msgid "User ID copied to clipboard"
 msgstr "User ID copied to clipboard"
+
+#: src/pages/admin/AdminDashboard.tsx
+msgid "User mix"
+msgstr "User mix"
 
 #. placeholder {0}: dialog.user.email
 #: src/pages/admin/admin-users/ActionDialog.tsx
@@ -22548,7 +23934,8 @@ msgid "Username required"
 msgstr "Username required"
 
 #: src/app/layout/AdminSidebar.tsx
-#: src/pages/admin/admin-users/AdminUsersHeader.tsx
+#: src/pages/admin/admin-users/AdminUsers.tsx
+#: src/pages/admin/AdminDashboard.tsx
 #: src/pages/admin/SelfHostAdminUsers.tsx
 msgid "Users"
 msgstr "Users"
@@ -22634,6 +24021,7 @@ msgstr "Verify YNAB source data"
 msgid "Verifying current password..."
 msgstr "Verifying current password..."
 
+#: src/pages/admin/ReleaseEmailSection.tsx
 #: src/pages/settings/AboutPage.tsx
 msgid "Version"
 msgstr "Version"
@@ -22745,6 +24133,10 @@ msgstr "Waiting to start"
 msgid "Wallets and exchange balances held in cryptocurrency"
 msgstr "Wallets and exchange balances held in cryptocurrency"
 
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Want to help Budgero grow?"
+msgstr "Want to help Budgero grow?"
+
 #: src/pages/onboarding/onboarding-data.ts
 msgid "WANTS"
 msgstr "WANTS"
@@ -22832,8 +24224,8 @@ msgid "We switched you to the new workspace automatically."
 msgstr "We switched you to the new workspace automatically."
 
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
-msgid "We were unable to collect your subscription payment. Update your billing details in the Lemon Squeezy portal below to restore access."
-msgstr "We were unable to collect your subscription payment. Update your billing details in the Lemon Squeezy portal below to restore access."
+msgid "We were unable to collect your subscription payment. Update your billing details in the billing portal below to restore access."
+msgstr "We were unable to collect your subscription payment. Update your billing details in the billing portal below to restore access."
 
 #. placeholder {0}: occurrence.dueDate
 #: src/pages/settings/recurring/components/RecurringOccurrenceRow.tsx
@@ -22858,9 +24250,8 @@ msgstr "We will open this workspace first next time."
 msgid "We will remind you again next time."
 msgstr "We will remind you again next time."
 
+#: src/features/recurring/lib/recurring-submit.ts
 #: src/features/transactions/ui/add-transaction/AddTransactionForm.tsx
-#: src/pages/accounts/hooks/useRecurringEditorFromTransaction.ts
-#: src/pages/settings/recurring/RecurringTransactionsSection.tsx
 msgid "We will remind you when it is almost due."
 msgstr "We will remind you when it is almost due."
 
@@ -22902,12 +24293,15 @@ msgid "WebSocket"
 msgstr "WebSocket"
 
 #: src/features/reports/ui/notebook/question-labels.ts
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 msgid "Week"
 msgstr "Week"
 
+#. placeholder {0}: labels[i]
 #. placeholder {0}: point.start
 #. placeholder {0}: week.week
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/admin/SelfHostInstallsSection.tsx
 #: src/pages/admin/SignupsSection.tsx
 msgid "Week of {0}"
@@ -22922,7 +24316,6 @@ msgstr "Week of {0} (so far)"
 msgid "Week of {day}"
 msgstr "Week of {day}"
 
-#: src/features/analytics/ui/IncomeExpenseByGroupChart.tsx
 #: src/features/transactions/ui/add-transaction/recurring-form.ts
 #: src/pages/admin/StickinessAnalyticsSection.tsx
 #: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
@@ -22946,8 +24339,8 @@ msgid "Welcome to Budgero"
 msgstr "Welcome to Budgero"
 
 #: src/features/subscription/ui/SubscriptionSuccess.tsx
-msgid "Welcome to Budgero!"
-msgstr "Welcome to Budgero!"
+#~ msgid "Welcome to Budgero!"
+#~ msgstr "Welcome to Budgero!"
 
 #: src/pages/onboarding/steps/StartModeStep.tsx
 msgid "Welcome to Budgero."
@@ -23016,6 +24409,10 @@ msgstr "What you assigned against what you spent"
 #: src/features/subscription/ui/SharedWorkspaceAccessRequired.tsx
 msgid "What you can still do"
 msgstr "What you can still do"
+
+#: src/features/transactions/ui/add-transaction/AddTransactionForm.tsx
+msgid "What you typed here is not saved."
+msgstr "What you typed here is not saved."
 
 #: src/widgets/dashboard/builtin/builtin-cards.ts
 msgid "What’s left of the budget, and spending over time."
@@ -23122,6 +24519,10 @@ msgstr "Which weekdays cost the most, over the last 12 months"
 msgid "Whisper model for on-device transcription"
 msgstr "Whisper model for on-device transcription"
 
+#: src/pages/admin/AdminDashboard.tsx
+msgid "Who has which kind of access"
+msgstr "Who has which kind of access"
+
 #: src/app/startup/screens.tsx
 msgid "Why do I need a master password?"
 msgstr "Why do I need a master password?"
@@ -23159,6 +24560,10 @@ msgstr "With two groupings, the limit keeps the top values of the first non-date
 #: src/features/import/ui/steps/configure/FormattingTab.tsx
 msgid "With your current settings:"
 msgstr "With your current settings:"
+
+#: src/pages/settlement/components/SettlementTermsList.tsx
+msgid "Withdraw my consent"
+msgstr "Withdraw my consent"
 
 #: src/pages/settings/components/DuplicateHintSettingsCard.tsx
 msgid "Within {tolerance}"
@@ -23241,6 +24646,11 @@ msgstr "Workspace switched"
 msgid "Workspace to export"
 msgstr "Workspace to export"
 
+#. placeholder {0}: spaceName(key.spaceId)
+#: src/pages/settings/access-keys/AccessKeysPage.tsx
+msgid "Workspace: {0}"
+msgstr "Workspace: {0}"
+
 #: src/app/startup/screens.tsx
 msgid "Workspace: <0>{name}</0>"
 msgstr "Workspace: <0>{name}</0>"
@@ -23299,11 +24709,13 @@ msgid "Year-end bonus"
 msgstr "Year-end bonus"
 
 #: src/features/goal-management/lib/goal-cycle-label.ts
+#: src/pages/admin/RecentActivityCard.tsx
 msgid "yearly"
 msgstr "yearly"
 
 #: src/features/page-guides/ui/guide-visuals.tsx
 #: src/features/transactions/ui/add-transaction/recurring-form.ts
+#: src/pages/admin/RevenueSection.tsx
 #: src/pages/settings/recurring/components/RecurringTemplateCard.tsx
 #: src/pages/settings/subscription/PlanSelection.tsx
 msgid "Yearly"
@@ -23341,6 +24753,7 @@ msgstr "Yes — you spent {spentText} of the {assignedText} you assigned, and {l
 msgid "Yes, Replace All Data"
 msgstr "Yes, Replace All Data"
 
+#: src/features/transactions/ui/form/DatePickerQuick.tsx
 #: src/shared/lib/search-query-parser.ts
 msgid "Yesterday"
 msgstr "Yesterday"
@@ -23584,9 +24997,13 @@ msgstr "You can follow each import and verification stage here."
 msgid "You can install Budgero anytime from your browser menu"
 msgstr "You can install Budgero anytime from your browser menu"
 
+#: src/pages/admin/ReleaseEmailSection.tsx
+msgid "You can leave this page. Progress shows here."
+msgstr "You can leave this page. Progress shows here."
+
 #: src/features/subscription/ui/SubscriptionSuccess.tsx
-msgid "You can manage your subscription anytime from your account settings."
-msgstr "You can manage your subscription anytime from your account settings."
+#~ msgid "You can manage your subscription anytime from your account settings."
+#~ msgstr "You can manage your subscription anytime from your account settings."
 
 #: src/pages/onboarding/steps/YnabImportStep.tsx
 msgid "You can still import from YNAB later as a new budget."
@@ -23764,6 +25181,10 @@ msgstr "Your browser blocked the encryption features Budgero needs. Serve Budger
 msgid "Your browser does not support the automatic install prompt. You can still try manual installation:"
 msgstr "Your browser does not support the automatic install prompt. You can still try manual installation:"
 
+#: src/app/storage-full.ts
+msgid "Your browser is out of storage space for Budgero"
+msgstr "Your browser is out of storage space for Budgero"
+
 #: src/app/startup/screens.tsx
 #: src/pages/JoinWorkspacePage.tsx
 msgid "Your Budgero master password"
@@ -23797,6 +25218,14 @@ msgstr "Your budget was modified by a newer version of Budgero. To keep your dat
 msgid "Your changes to the home page are removed and it shows the default cards again. You can undo this."
 msgstr "Your changes to the home page are removed and it shows the default cards again. You can undo this."
 
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Your consent could not be recorded. Check your connection."
+msgstr "Your consent could not be recorded. Check your connection."
+
+#: src/pages/settlement/SettlementPage.tsx
+msgid "Your consent could not be withdrawn. Check your connection."
+msgstr "Your consent could not be withdrawn. Check your connection."
+
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "Your current subscription status"
 msgstr "Your current subscription status"
@@ -23825,7 +25254,7 @@ msgstr "Your Encryption Key (Base64)"
 msgid "Your first steps"
 msgstr "Your first steps"
 
-#. placeholder {0}: user.customer_id ? ( <> We'll process your first subscription charge on{' '} <span className="font-semibold"> {trialEndsAt ? format(trialEndsAt, 'MMM dd, yyyy') : t`your trial end date`} </span>{' '} when your trial ends. You can review or change your billing details anytime from the Lemon Squeezy portal below. </> ) : ( <> Enjoy full access to Budgero during your trial. When your trial ends, you'll need to subscribe to continue using the app. </> )
+#. placeholder {0}: user.customer_id ? ( <> We'll process your first subscription charge on{' '} <span className="font-semibold"> {trialEndsAt ? format(trialEndsAt, 'MMM dd, yyyy') : t`your trial end date`} </span>{' '} when your trial ends. You can review or change your billing details anytime from the billing portal below. </> ) : ( <> Enjoy full access to Budgero during your trial. When your trial ends, you'll need to subscribe to continue using the app. </> )
 #: src/pages/settings/subscription/SubscriptionStatusCard.tsx
 msgid "Your free trial expires in {trialTimeLeftLabel}. {0}"
 msgstr "Your free trial expires in {trialTimeLeftLabel}. {0}"
@@ -23914,6 +25343,14 @@ msgstr "Your owned workspaces are locked for edits until you resubscribe, but yo
 msgid "Your payment failed. Please update your payment method to continue your subscription."
 msgstr "Your payment failed. Please update your payment method to continue your subscription."
 
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Your payment went through. Activating your subscription…"
+msgstr "Your payment went through. Activating your subscription…"
+
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+msgid "Your payment went through. Activation is taking longer than usual, so your plan may take a few minutes to show as active. You can keep using Budgero in the meantime."
+msgstr "Your payment went through. Activation is taking longer than usual, so your plan may take a few minutes to show as active. You can keep using Budgero in the meantime."
+
 #: src/pages/reports/question-examples.ts
 msgid "Your plan next to what really happened, from the budget"
 msgstr "Your plan next to what really happened, from the budget"
@@ -23934,9 +25371,17 @@ msgstr "Your subscription has been cancelled. You will have access until the end
 msgid "Your subscription has been resumed successfully."
 msgstr "Your subscription has been resumed successfully."
 
+#: src/features/subscription/api/useSubscription.ts
+#~ msgid "Your subscription is active. Thank you!"
+#~ msgstr "Your subscription is active. Thank you!"
+
 #: src/features/subscription/ui/SubscriptionSuccess.tsx
-msgid "Your subscription is now active. You have full access to all features of Budgero. Start managing your finances with confidence!"
-msgstr "Your subscription is now active. You have full access to all features of Budgero. Start managing your finances with confidence!"
+msgid "Your subscription is active. Your support keeps Budgero independent and private."
+msgstr "Your subscription is active. Your support keeps Budgero independent and private."
+
+#: src/features/subscription/ui/SubscriptionSuccess.tsx
+#~ msgid "Your subscription is now active. You have full access to all features of Budgero. Start managing your finances with confidence!"
+#~ msgstr "Your subscription is now active. You have full access to all features of Budgero. Start managing your finances with confidence!"
 
 #: src/features/subscription/api/useSubscription.ts
 msgid "Your subscription plan has been updated successfully."

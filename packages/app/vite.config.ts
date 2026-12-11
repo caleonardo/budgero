@@ -284,6 +284,16 @@ export default defineConfig(({ mode, isPreview }) => {
       alias: {
         '@budgero/core/browser': path.resolve(__dirname, '../core/dist/browser.js'),
         '@budgero/core/types': path.resolve(__dirname, '../core/dist/types'),
+        '@budgero/ops/runtime': path.resolve(__dirname, '../ops/src/runtime.ts'),
+        '@budgero/ops/shared': path.resolve(__dirname, '../ops/src/op-code-registry/shared.ts'),
+        '@budgero/ops/legacy-format': path.resolve(__dirname, '../ops/src/legacy-format.ts'),
+        '@budgero/ops': path.resolve(__dirname, '../ops/src/index.ts'),
+        // onnxruntime wasm for voice input, served from our origin (the
+        // package's exports field hides dist/ from bare imports).
+        '@transformers-dist': path.resolve(
+          path.dirname(require.resolve('@huggingface/transformers')),
+          '../dist'
+        ),
         // FSD layer aliases (feature-sliced.design). Order matters:
         // more specific '@layer' entries must precede the catch-all '@'.
         '@app': path.resolve(__dirname, './src/app'),

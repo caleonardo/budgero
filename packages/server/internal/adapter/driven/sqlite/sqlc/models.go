@@ -9,6 +9,28 @@ import (
 	"time"
 )
 
+type AccessKey struct {
+	ID               string       `json:"id"`
+	UserID           string       `json:"user_id"`
+	SpaceID          string       `json:"space_id"`
+	Name             string       `json:"name"`
+	KeyHash          string       `json:"key_hash"`
+	Rights           string       `json:"rights"`
+	AllowDestructive bool         `json:"allow_destructive"`
+	CreatedAt        time.Time    `json:"created_at"`
+	LastUsedAt       sql.NullTime `json:"last_used_at"`
+	RevokedAt        sql.NullTime `json:"revoked_at"`
+}
+
+type AccessKeyPairing struct {
+	LookupHash  string `json:"lookup_hash"`
+	Ciphertext  string `json:"ciphertext"`
+	AccessKeyID string `json:"access_key_id"`
+	UserID      string `json:"user_id"`
+	ExpiresAt   int64  `json:"expires_at"`
+	Consumed    bool   `json:"consumed"`
+}
+
 type BetaInvite struct {
 	Code      string         `json:"code"`
 	CreatedBy string         `json:"created_by"`
@@ -17,6 +39,37 @@ type BetaInvite struct {
 	UsedAt    sql.NullTime   `json:"used_at"`
 	ExpiresAt time.Time      `json:"expires_at"`
 	GrantDays int64          `json:"grant_days"`
+}
+
+type BillingPayment struct {
+	Provider       string         `json:"provider"`
+	ProviderID     string         `json:"provider_id"`
+	SubscriptionID string         `json:"subscription_id"`
+	UserID         sql.NullString `json:"user_id"`
+	Kind           string         `json:"kind"`
+	BillingReason  string         `json:"billing_reason"`
+	AmountCents    int64          `json:"amount_cents"`
+	TaxCents       int64          `json:"tax_cents"`
+	Currency       string         `json:"currency"`
+	PaidAt         string         `json:"paid_at"`
+	TestMode       bool           `json:"test_mode"`
+}
+
+type BillingSubscription struct {
+	Provider         string         `json:"provider"`
+	ProviderID       string         `json:"provider_id"`
+	UserID           sql.NullString `json:"user_id"`
+	CustomerID       string         `json:"customer_id"`
+	Status           string         `json:"status"`
+	Interval         string         `json:"interval"`
+	IntervalCount    int64          `json:"interval_count"`
+	PriceCents       int64          `json:"price_cents"`
+	StartedAt        string         `json:"started_at"`
+	CanceledAt       sql.NullString `json:"canceled_at"`
+	EndedAt          sql.NullString `json:"ended_at"`
+	CurrentPeriodEnd sql.NullString `json:"current_period_end"`
+	TestMode         bool           `json:"test_mode"`
+	UpdatedAt        string         `json:"updated_at"`
 }
 
 type BudgetSpace struct {
@@ -40,6 +93,7 @@ type BudgetSpaceBlob struct {
 	Origin               sql.NullString `json:"origin"`
 	PublishedAt          sql.NullTime   `json:"published_at"`
 	ResetFloor           int64          `json:"reset_floor"`
+	OutOfBandVersion     int64          `json:"out_of_band_version"`
 }
 
 type BudgetSpaceInvite struct {
@@ -76,6 +130,12 @@ type EmailAnswer struct {
 	Note       sql.NullString `json:"note"`
 	CreatedAt  time.Time      `json:"created_at"`
 	AnsweredAt sql.NullTime   `json:"answered_at"`
+}
+
+type EmailUnsubscribeToken struct {
+	Token     string    `json:"token"`
+	UserID    string    `json:"user_id"`
+	CreatedAt time.Time `json:"created_at"`
 }
 
 type ExchangeRate struct {
@@ -156,6 +216,13 @@ type SentEmail struct {
 	SentAt   time.Time `json:"sent_at"`
 }
 
+type SettlementApproval struct {
+	SpaceID     string    `json:"space_id"`
+	UserID      string    `json:"user_id"`
+	Fingerprint string    `json:"fingerprint"`
+	CreatedAt   time.Time `json:"created_at"`
+}
+
 type SpaceBlobHistory struct {
 	ID                   int64     `json:"id"`
 	SpaceID              string    `json:"space_id"`
@@ -220,6 +287,7 @@ type User struct {
 	IsAnalyticsDisabled         bool           `json:"is_analytics_disabled"`
 	SubscribedAt                sql.NullTime   `json:"subscribed_at"`
 	WhereHeardAbout             string         `json:"where_heard_about"`
+	PaymentProvider             string         `json:"payment_provider"`
 }
 
 type UserDailyActivity struct {
@@ -255,4 +323,5 @@ type UserPreference struct {
 	UpdatedAt                 time.Time `json:"updated_at"`
 	MasterPasswordStorageMode string    `json:"master_password_storage_mode"`
 	MasterPasswordStorageDays int64     `json:"master_password_storage_days"`
+	ProductUpdateEmails       bool      `json:"product_update_emails"`
 }

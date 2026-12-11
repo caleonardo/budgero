@@ -13,6 +13,7 @@ WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/core/package.json ./packages/core/
 COPY packages/runtime/package.json ./packages/runtime/
+COPY packages/ops/package.json ./packages/ops/
 COPY packages/app/package.json ./packages/app/
 
 # Install dependencies with pnpm store cache
@@ -22,6 +23,7 @@ RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
 # Copy source code after dependency installation
 COPY packages/core ./packages/core/
 COPY packages/runtime ./packages/runtime/
+COPY packages/ops ./packages/ops/
 COPY packages/app ./packages/app/
 
 # Build only what we need
@@ -93,7 +95,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     CGO_ENABLED=0 GOOS=linux go build -ldflags="-w -s" -o budgero-server ./cmd/saas
 
 # Final stage - minimal runtime image
-FROM alpine:3.24 AS runtime
+FROM alpine:3.25 AS runtime
 
 # Install ca-certificates for HTTPS requests and wget for health checks
 # Apply the security updates currently available from Alpine.

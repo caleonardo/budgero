@@ -6,7 +6,13 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import SpaceInviteRedirect from '@features/budget-sharing/ui/SpaceInviteRedirect';
 import { MasterPasswordManager } from '@shared/lib/crypto';
+import {
+  clearPendingOnboardingCompletion,
+  completionInput,
+  readPendingOnboardingCompletion,
+} from '@features/onboarding/lib/onboarding-completion';
 import { getErrorMessage } from '@shared/lib/errors';
+import { canAccessApp } from '@shared/model/access';
 import { useRuntime, useRuntimeState } from '@shared/runtime/runtime-provider';
 import {
   getBudgetsQueryOptions,
@@ -16,8 +22,9 @@ import {
 import { BUDGET_SPACES_QUERY_KEY } from '@features/budget-sharing/lib/workspaces/queries';
 import { toast } from 'sonner';
 import { noteStartupPrompt } from '@shared/lib/analytics/startup-timing';
+import { readLoadedAccountData } from './account-data';
 import BackupReminderManager from './BackupReminderManager';
-import { isDecryptionFailure, isRecoveryRoute, isSecureContextFailure } from './policy';
+import { bypassesStartupGuards, isDecryptionFailure, isSecureContextFailure } from './policy';
 import { hideStartupPreload } from './preload';
 import { startupReducer, INITIAL_STARTUP_MACHINE_STATE } from './reducer';
 import { resolveStartupResolution } from './resolve';
@@ -100,7 +107,16 @@ export default function StartupController() {
   // belongs in the onboarding invitee path (which sets up their master
   // password), not on the bare join page.
   const bypassStartupGuards =
-    isRecoveryRoute(location.pathname) && auth.status === 'ready' && intro.status === 'ready';
+    auth.status === 'ready' &&
+    intro.status === 'ready' &&
+    bypassesStartupGuards(location.pathname, {
+      canAccessApp: auth.accessStatus ? canAccessApp(auth.accessStatus) : false,
+      nothingToOpen:
+        workspace.status === 'required' ||
+        workspace.status === 'error' ||
+        budget.status === 'required' ||
+        budget.status === 'blocked',
+    });
 
   const resolution = useMemo(
     () =>
@@ -140,6 +156,38 @@ export default function StartupController() {
       }
     })();
   }, [auth.canProceedOffline, auth.user, queryClient, resolution.state]);
+
+  // Self-heal the server onboarding status the same way. Its one save at the
+  // end of onboarding can fail (a request sent without a token, 2026-12-03),
+  // which left the status `pending` and dropped the "where did you hear about
+  // us" answer. A device with a master password is past onboarding (the
+  // intro gate agrees); send what the device kept, or a plain "completed".
+  // Not while the onboarding flow is open: setup records the master password
+  // when it creates the workspace, before the rest of setup has run.
+  const onboardingStatusHealedRef = useRef(false);
+  const { user: authUser, canProceedOffline: authOffline } = auth;
+  useEffect(() => {
+    if (resolution.state !== 'ready' || introFlowPinned || onboardingStatusHealedRef.current)
+      return;
+    const user = authUser;
+    if (authOffline || !user?.is_master_password_set) return;
+    if (user.onboarding_status !== 'pending') {
+      clearPendingOnboardingCompletion(user.id);
+      return;
+    }
+    onboardingStatusHealedRef.current = true;
+    void (async () => {
+      try {
+        const { authApi } = await import('@shared/api/api-client');
+        await authApi.updateOnboarding(completionInput(readPendingOnboardingCompletion(user.id)));
+        clearPendingOnboardingCompletion(user.id);
+        await queryClient.invalidateQueries({ queryKey: ['profile'] });
+      } catch (err) {
+        onboardingStatusHealedRef.current = false;
+        console.warn('[Startup] Failed to mark onboarding completed on server', err);
+      }
+    })();
+  }, [authOffline, authUser, introFlowPinned, queryClient, resolution.state]);
 
   useEffect(() => {
     if (resolution.screen === 'intro' && !introCompletionRequestedRef.current) {
@@ -213,7 +261,8 @@ export default function StartupController() {
       return;
     }
 
-    // NOTE: no `cancelled` teardown flag here, on purpose. runtime.init()
+    // NOTE: no `cancelled` teardown flag here, on purpose. When init has to
+    // load the account data itself (accountData below is undefined), it
     // clears the query cache mid-flight (session.replace), which flips the
     // profile/spaces queries back to loading — auth.status/workspace.status
     // are deps of this effect, so it re-runs and would cancel the in-flight
@@ -233,7 +282,11 @@ export default function StartupController() {
           return;
         }
 
-        await runtime.init({ masterPassword: masterPasswordValue, queryClient });
+        await runtime.init({
+          masterPassword: masterPasswordValue,
+          queryClient,
+          accountData: readLoadedAccountData(queryClient),
+        });
         const activeSpaceId = runtime.getActiveSpaceId();
         if (activeSpaceId) {
           await queryClient.ensureQueryData(getBudgetsQueryOptions(runtime, activeSpaceId));
